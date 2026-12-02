@@ -211,6 +211,17 @@ tr.on td.n input{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc);fon
 .ssel h2{font:700 24px/1.15 var(--ff);letter-spacing:-.02em;margin:0 12px 0 0}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .card.wide{grid-column:1/-1}
+.rzc{margin:0 0 12px}
+.k1lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin:2px 0 8px}
+.k1lg span{display:inline-flex;align-items:center;gap:6px}
+.k1lg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.k1b{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.k1bar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--bg2)}
+.k1bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#0b0f15;white-space:nowrap;overflow:hidden}
+.st th small{display:block;font-weight:500;font-size:11px}
+.rzc small{opacity:.65;margin-left:2px}
+.rzw{align-items:start}
+.st small.pos,.st small.neg{display:block}
 .card h3{font:700 17px/1.2 var(--ff);letter-spacing:-.01em;margin:0 0 10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
 .card h3 small{font:500 13px var(--ff);color:var(--mute)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
@@ -335,7 +346,7 @@ body::before{content:"";position:fixed;z-index:7;top:0;left:0;right:0;height:env
       <details id="bkdet"><summary>Yedek metni (kopyala / yapıştır)</summary><textarea id="bktxt" spellcheck="false" aria-label="Yedek metni"></textarea><div class="bar"><button data-bkcopy="1">Metni kopyala</button><button data-bkload="1">Metinden yükle</button></div></details></section>
     <section class="card wide"><h3>Maç arşivi <small>bu cihazda, en fazla 20 maç</small></h3><div class="bar" style="margin-bottom:12px"><button class="dlb" data-bkall="1">Tüm kayıtları tek dosyada indir</button><span class="hint" style="margin:0">Açık maç ve arşivdeki bütün maçlar. Başka cihaza ya da uygulamaya taşımak için.</span></div><ul class="arc" id="arc"></ul></section>
   </div>
-  <p class="hint" style="margin-top:14px">AO Volley 1.0 · kadrodaki isimler örnektir.</p>
+  <p class="hint" style="margin-top:14px">AO Volley 1.2 · kadrodaki isimler örnektir.</p>
 </div>
 </main>
 
@@ -1221,6 +1232,135 @@ function flowSVG(n,W,H,ca,cb){
     ticks.map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${i}</text>`).join('')+
     (last?`<text class="fl" x="${x(c)+6}" y="${y(d[c])}" dominant-baseline="central">${last.A}-${last.B}</text>`:`<text x="${W/2}" y="${H/2}" text-anchor="middle">Henüz sayı yok</text>`)+`</svg>`;
 }
+/* ---------- reception zones ---------- */
+const RZ_ROWS=[[4,3,2],[7,8,9],[5,6,1]],RZ_ORDER=[5,6,1,7,8,9,4,3,2];
+const RZ_NM={1:'arka sağ',6:'arka orta',5:'arka sol',9:'orta sağ',8:'orta',7:'orta sol',2:'ön sağ',3:'ön orta',4:'ön sol'};
+let rzSel={A:'',B:''};
+const rzOf=(d,l)=>RZ_ROWS[d<3?0:d<6?1:2][l<3?0:l<6?1:2];
+function rcRecs(T,rs){
+  const out=[];
+  rs.forEach(r=>{
+    if(other(r.srv)!==T||r.rg==null)return;
+    const a=(r.acts||[]).find(x=>x.k==='srv'&&x.T===r.srv);let d=null,l=null,z=null;
+    if(a&&a.x1!=null&&a.y1!=null){[d,l]=toDL(T,a.x1,a.y1);d=Math.max(0,d);z=rzOf(d,l)}
+    out.push({no:String(r.rc||'?'),g:r.rg,d,l,z,won:r.w===T,rk:r.sz&&r.sz[T]?'P'+r.sz[T]:'R'+((r.rot?r.rot[T]:0)+1)});
+  });
+  return out;
+}
+function rzAgg(list){
+  const o={n:0,w:0};list.forEach(x=>{o.n++;o[x.g]=(o[x.g]||0)+1;if(x.won)o.w++});
+  const c=k=>o[k]||0;
+  return {...o,pos:pct(c('#')+c('+'),o.n),perf:pct(c('#'),o.n),eff:o.n?Math.round((c('#')+c('+')-c('/')-c('='))/o.n*100):0,err:c('='),wp:pct(o.w,o.n)};
+}
+function rzMapSVG(T,list,lab,lt){
+  const K=lt?{bg:'#ffffff',ct:'#f1f4f8',ln:'#1b2431',zn:'#0b0f15',zo:'.07',tx:'#111',net:'#111',fl:'#555',ds:'#1b2431',dw:2}:{bg:'#0f141b',ct:'#1b2431',ln:'#fff',zn:'#fff',zo:'.13',tx:'#fff',net:'#e9eef5',fl:'#8e9bb0',ds:'#fff',dw:2.5};
+  const S=40,ML=1.5,MT=0.8,W2=(9+2*ML)*S,H2=(9+MT+1.9)*S,X=l=>r1((l+ML)*S),Y=d=>r1((d+MT)*S),ff='font-family:-apple-system,BlinkMacSystemFont,Inter,Segoe UI,Roboto,sans-serif';
+  let g=`<rect width="${W2}" height="${H2}" fill="${K.bg}"/><rect x="${X(0)}" y="${Y(0)}" width="${9*S}" height="${9*S}" fill="${K.ct}"/>`;
+  RZ_ROWS.forEach((row,ri)=>row.forEach((z,ci)=>{
+    const a=rzAgg(list.filter(x=>x.z===z)),x=X(ci*3),y=Y(ri*3);
+    if(a.n){const c=a.eff>0?'#2fd27a':a.eff<0?'#ff5a5f':'#f2cf3a',op=Math.min(.5,.14+Math.abs(a.eff)/100*.4);g+=`<rect x="${x}" y="${y}" width="${3*S}" height="${3*S}" fill="${c}" fill-opacity="${op.toFixed(2)}"/>`}
+    g+=`<text x="${x+1.5*S}" y="${y+1.5*S}" text-anchor="middle" dominant-baseline="central" style="${ff};font-weight:800;font-size:56px;fill:${K.zn};fill-opacity:${K.zo}">${z}</text>`;
+    if(a.n)g+=`<text x="${x+8}" y="${y+20}" style="${ff};font-weight:700;font-size:16px;fill:${K.tx}">${a.n} · %${a.pos}</text>`;
+  }));
+  g+=`<g stroke="${K.ln}" stroke-opacity=".28" stroke-width="2" stroke-dasharray="7 7"><line x1="${X(0)}" x2="${X(9)}" y1="${Y(6)}" y2="${Y(6)}"/><line x1="${X(3)}" x2="${X(3)}" y1="${Y(0)}" y2="${Y(9)}"/><line x1="${X(6)}" x2="${X(6)}" y1="${Y(0)}" y2="${Y(9)}"/></g>`;
+  g+=`<line x1="${X(0)}" x2="${X(9)}" y1="${Y(3)}" y2="${Y(3)}" stroke="${K.ln}" stroke-opacity=".85" stroke-width="3"/><rect x="${X(0)}" y="${Y(0)}" width="${9*S}" height="${9*S}" fill="none" stroke="${K.ln}" stroke-width="4"/>`;
+  g+=`<line x1="${X(-0.7)}" x2="${X(9.7)}" y1="${Y(0)}" y2="${Y(0)}" stroke="${K.net}" stroke-width="7"/><text x="${X(4.5)}" y="${Y(0)-11}" text-anchor="middle" style="${ff};font-weight:600;font-size:14px;fill:${K.fl}">FİLE</text>`;
+  list.forEach(x=>{if(x.d==null)return;g+=`<circle cx="${X(clamp(x.l,-1.3,10.3))}" cy="${Y(clamp(x.d,0,10.6))}" r="10" fill="${RGC[x.g]||'#fff'}" stroke="${K.ds}" stroke-width="${K.dw}"/>`});
+  return `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="${esc(lab||tm(T).name)} karşılama bölgeleri" style="width:100%;height:auto;display:block;border-radius:10px">${g}</svg>`;
+}
+const RZLEG=()=>`<p class="hint">Nokta = topun karşılandığı yer, rengi karşılama notu: ${RG.map(([k,sy])=>`<span style="color:${RGC[k]}">●</span> ${sy}`).join(' ')}. Bölge rengi verime göre: yeşil iyi, sarı nötr, kırmızı kötü. Bölgedeki yazı: top sayısı · pozitif %. Görünüm takımın arkasından, file üstte.</p>`;
+function rzTable(list){
+  const loc=list.filter(x=>x.z!=null),rows=RZ_ORDER.map(z=>({z,...rzAgg(loc.filter(x=>x.z===z))})).filter(o=>o.n);
+  if(!rows.length)return '<p class="empty">Bu seçimde yeri işaretli karşılama yok. Servis çizgisini topun karşılandığı yere çekince bölge hesaplanır.</p>';
+  const c=(o,k)=>o[k]||0,tot=rzAgg(loc);
+  const row=(o,lab)=>`<tr${lab?' class="tot"':''}><td>${lab||`<b>${o.z}</b><small>${RZ_NM[o.z]}</small>`}</td><td class="num"><b>${o.n}</b></td>${RG.map(([k])=>`<td class="num">${c(o,k)||'·'}</td>`).join('')}<td class="num"><b>%${o.pos}</b></td><td class="num ${o.eff>0?'pos':o.eff<0?'neg':''}">${pctS(o.eff)}</td><td class="num">%${o.wp}</td></tr>`;
+  return `<div class="scroll"><table class="st"><thead><tr><th>Bölge</th><th class="num">Top.</th>${RG.map(([k,sy])=>`<th class="num" title="${esc(rgName(k))}">${sy}</th>`).join('')}<th class="num">Pozitif</th><th class="num">Verim</th><th class="num" title="Bu karşılamadan sonra ralliyi kazanma">Sayı</th></tr></thead><tbody>${rows.map(o=>row(o)).join('')}${rows.length>1?row(tot,'<b>Toplam</b>'):''}</tbody></table></div>`;
+}
+function rzRotTable(list){
+  const ks=['P1','P6','P5','P4','P3','P2','R1','R2','R3','R4','R5','R6'],rows=ks.map(k=>({k,...rzAgg(list.filter(x=>x.rk===k))})).filter(o=>o.n);
+  if(!rows.length)return '<p class="empty">Henüz karşılama yok.</p>';
+  return `<div class="scroll"><table class="st"><thead><tr><th>Rotasyon</th><th class="num">Top.</th><th class="num">Pozitif</th><th class="num">++</th><th class="num">Hata</th><th class="num">Verim</th><th class="num">Sayı</th></tr></thead><tbody>${rows.map(o=>`<tr><td><b>${o.k}</b><small>${esc(keyLabel(o.k))}</small></td><td class="num"><b>${o.n}</b></td><td class="num"><b>%${o.pos}</b></td><td class="num">%${o.perf}</td><td class="num">${o.err}</td><td class="num ${o.eff>0?'pos':o.eff<0?'neg':''}">${pctS(o.eff)}</td><td class="num">%${o.wp}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function rzPlayers(L){const m=new Map();L.forEach(x=>m.set(x.no,(m.get(x.no)||0)+1));return [...m.entries()].sort((a,b)=>b[1]-a[1]||(+a[0])-(+b[0])).map(([no,n])=>({no,n}))}
+function rzMatrix(T,L){
+  const loc=L.filter(x=>x.z!=null),zs=RZ_ORDER.filter(z=>loc.some(x=>x.z===z));if(!zs.length)return '';
+  const ps=rzPlayers(loc);
+  return `<div class="scroll"><table class="st"><thead><tr><th>Oyuncu</th>${zs.map(z=>`<th class="num" title="${RZ_NM[z]}">${z}</th>`).join('')}<th class="num">Top.</th></tr></thead><tbody>${ps.map(p=>{const q=loc.filter(x=>x.no===p.no),t=rzAgg(q);return `<tr><td>${p.no==='?'?'<b>Bilinmiyor</b>':pName(T,p.no)}</td>${zs.map(z=>{const a=rzAgg(q.filter(x=>x.z===z));return a.n?`<td class="num"><b>${a.n}</b><small class="${a.eff>0?'pos':a.eff<0?'neg':''}">%${a.pos}</small></td>`:'<td class="num" style="opacity:.4">·</td>'}).join('')}<td class="num"><b>${t.n}</b><small>%${t.pos}</small></td></tr>`}).join('')}</tbody></table></div><p class="hint">Hücrede: top sayısı ve altında pozitif % (++ ve +). Sütunlar bölge numarası: 5-6-1 arka, 7-8-9 orta, 4-3-2 ön.</p>`;
+}
+function rzBody(T,rs){
+  const L=rcRecs(T,rs);
+  if(!L.length)return '<p class="empty">Henüz karşılama yok. Servis çizgisini topun karşılandığı yere çekip karşılayanı ve notu seçince, oyuncunun hangi bölgeden nasıl karşıladığı burada görünür.</p>';
+  const ps=rzPlayers(L);if(rzSel[T]&&!ps.some(p=>p.no===rzSel[T]))rzSel[T]='';
+  const sel=rzSel[T],S=sel?L.filter(x=>x.no===sel):L,nl=S.filter(x=>x.z==null).length;
+  const who=sel?(sel==='?'?'Bilinmiyor':`#${sel}${nmOf(T,sel)?' '+nmOf(T,sel):''}`):'Takım';
+  const chips=`<div class="grp rzc" role="group" aria-label="Oyuncu seçimi"><button data-rz="${T}|" aria-pressed="${!sel}">Takım <small>${L.length}</small></button>${ps.map(p=>`<button data-rz="${T}|${esc(p.no)}" aria-pressed="${sel===p.no}">${p.no==='?'?'?':'#'+esc(p.no)}${nmOf(T,p.no)?' '+esc(nmOf(T,p.no).slice(0,10)):''} <small>${p.n}</small></button>`).join('')}</div>`;
+  return chips+`<div class="two rzw"><div>${rzMapSVG(T,S,who)}${RZLEG()}<h4 class="h4" style="margin-top:12px">${esc(who)} · rotasyona göre</h4>${rzRotTable(S)}</div><div><h4 class="h4">${esc(who)} · bölgeye göre</h4>${rzTable(S)}${nl?`<p class="hint">${nl} karşılamanın yeri işaretli değil (çizgisiz girilmiş); bölgelere girmez, rotasyon tablosunda sayılır.</p>`:''}</div></div>`+(L.some(x=>x.z!=null)?`<h4 class="h4" style="margin-top:14px">Oyuncu × bölge</h4>${rzMatrix(T,L)}`:'');
+}
+function rzReport(T,all){
+  const L=rcRecs(T,all),loc=L.filter(x=>x.z!=null);if(!loc.length)return '<p class="empty">Yeri işaretli karşılama yok.</p>';
+  const ps=rzPlayers(loc).filter(p=>p.no!=='?');
+  return `<div class="two"><div>${rzMapSVG(T,L,'Takım',1)}</div><div>${rzTable(L)}</div></div>${rzMatrix(T,L)}`+(ps.length?`<div class="rzg">${ps.map(p=>{const q=L.filter(x=>x.no===p.no);return `<div class="sec"><h3 style="margin:6px 0 4px">#${esc(p.no)}${nmOf(T,p.no)?' '+esc(nmOf(T,p.no)):''} <small style="display:inline">${p.n} top · pozitif %${rzAgg(q.filter(x=>x.z!=null)).pos}</small></h3>${rzMapSVG(T,q,'#'+p.no,1)}</div>`}).join('')}</div>`:'');
+}
+/* ---------- reception -> first attack ---------- */
+const AZ=[['4','4','Sol kanat'],['3','3','Orta'],['2','2','Sağ kanat'],['6','6','Pipe'],['1','1','D topu'],['p','P','Pasör'],['?','?','Bilinmiyor']];
+const AZC={'4':'#ff7a1a','3':'#a88bff','2':'#3d8bff','6':'#2fd27a','1':'#f2cf3a','p':'#9aa6b5','?':'#5b6676'};
+const K1G=['#','+','!','-'];
+const vaZ=v=>v==='4'||v==='2'?v:v==='pipe'?'6':v==='D'?'1':v==='pasor'?'p':(v==='kisa'||v==='kursun'||v==='ense'||v==='tekayak')?'3':'?';
+const k1A=x=>x.att&&x.att.ty!=='avantaj'?x.att:null;
+const k1Z=a=>vaZ(a.va||a.vsug);
+function k1Recs(T,rs){
+  const out=[];
+  rs.forEach(r=>{
+    if(other(r.srv)!==T||!K1G.includes(r.rg))return;
+    const A=r.acts||[],si=A.findIndex(a=>a.k==='srv'&&a.T===r.srv);if(si<0)return;
+    let att=null;
+    for(let i=si+1;i<A.length;i++){const a=A[i];if(a.T!==T)continue;if(a.k==='dig')break;if(a.k==='att'){att=a;break}}
+    out.push({no:String(r.rc||'?'),g:r.rg,att,won:r.w===T});
+  });
+  return out;
+}
+function attAgg(list){
+  const o={n:list.length,k:0,e:0,b:0};
+  list.forEach(a=>{if(a.res==='sayi')o.k++;else if(a.res==='hata')o.e++;else if(a.res==='blok')o.b++});
+  return {...o,kp:pct(o.k,o.n),eff:o.n?Math.round((o.k-o.e-o.b)/o.n*100):0};
+}
+const effC=v=>v>0?'pos':v<0?'neg':'';
+function k1Matrix(L){
+  const zs=AZ.filter(([z])=>L.some(x=>k1A(x)&&k1Z(k1A(x))===z));
+  if(!zs.length)return '<p class="empty">Karşılamadan sonra çizilmiş atak yok.</p>';
+  const rows=K1G.map(g=>({g,L:L.filter(x=>x.g===g)})).filter(o=>o.L.length);
+  if(rows.length>1)rows.push({g:'',L});
+  const tr=o=>{
+    const at=o.L.map(k1A).filter(Boolean),t=attAgg(at),no=o.L.length-at.length;
+    const head=o.g?`<b>${rgSym(o.g)}</b> ${esc(rgName(o.g))}<small>${o.L.length} karşılama</small>`:`<b>Tümü</b><small>${o.L.length} karşılama</small>`;
+    return `<tr${o.g?'':' class="tot"'}><td>${head}</td>${zs.map(([z])=>{const x=attAgg(at.filter(a=>k1Z(a)===z));return x.n?`<td class="num" title="${x.n} atak, ${x.k} sayı, ${x.e} hata, ${x.b} blok yedi"><b class="${effC(x.eff)}">%${x.kp}</b><small>${x.n} atak · %${pct(x.n,t.n)}</small></td>`:'<td class="num" style="opacity:.4">·</td>'}).join('')}<td class="num"><b>${t.n}</b><small>%${pct(t.n,o.L.length)} atağa</small></td><td class="num">${no}</td><td class="num"><b>%${t.kp}</b></td><td class="num ${effC(t.eff)}">${pctS(t.eff)}</td></tr>`;
+  };
+  return `<div class="scroll"><table class="st"><thead><tr><th>Karşılama</th>${zs.map(([z,sy,n])=>`<th class="num" title="${n}">${sy}<small>${n}</small></th>`).join('')}<th class="num">Atak</th><th class="num" title="Atak çıkmadı ya da avantaj topu verildi">Ataksız</th><th class="num">Sayı %</th><th class="num">Verim</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>`;
+}
+function k1Bars(L){
+  const rows=K1G.map(g=>({g,at:L.filter(x=>x.g===g).map(k1A).filter(Boolean)})).filter(o=>o.at.length);
+  if(!rows.length)return '';
+  const zs=AZ.filter(([z])=>rows.some(o=>o.at.some(a=>k1Z(a)===z)));
+  return `<h4 class="h4" style="margin-top:12px">Hangi bölgeden atak yapıldı</h4><div class="k1lg">${zs.map(([z,sy,n])=>`<span><i style="background:${AZC[z]}"></i>${sy} ${n}</span>`).join('')}</div>`+rows.map(o=>`<div class="k1b"><span><b>${rgSym(o.g)}</b> ${esc(rgName(o.g))}</span><div class="k1bar">${zs.map(([z,sy])=>{const c=o.at.filter(a=>k1Z(a)===z).length,w=pct(c,o.at.length);return c?`<i style="width:${c/o.at.length*100}%;background:${AZC[z]}" title="${sy}: ${c} atak (%${w})">${w>=12?`${sy} %${w}`:''}</i>`:''}).join('')}</div></div>`).join('');
+}
+function k1Players(T,rs,L){
+  const R=L.filter(x=>x.no!=='?');if(!R.length)return '<p class="empty">Karşılayan oyuncu seçilmiş kayıt yok.</p>';
+  const all=acts(rs,a=>a.k==='att'&&a.T===T&&a.ty!=='avantaj').map(o=>o.a);
+  const ps=[...new Set(R.map(x=>x.no))].map(no=>{
+    const q=R.filter(x=>x.no===no),ownR=q.filter(x=>k1A(x)&&String(k1A(x).no)===no),own=ownR.map(k1A);
+    const gd=attAgg(ownR.filter(x=>x.g==='#'||x.g==='+').map(k1A)),bd=attAgg(ownR.filter(x=>x.g==='!'||x.g==='-').map(k1A));
+    const ot=attAgg(all.filter(a=>String(a.no)===no&&!own.includes(a)));
+    return {no,n:q.length,a:attAgg(own),gd,bd,ot};
+  }).sort((a,b)=>b.n-a.n||b.a.n-a.a.n);
+  const ef=x=>x.n?`<td class="num"><b class="${effC(x.eff)}">${pctS(x.eff)}</b><small>${x.n} atak · sayı %${x.kp}</small></td>`:'<td class="num" style="opacity:.4">·</td>';
+  return `<div class="scroll"><table class="st"><thead><tr><th>Oyuncu</th><th class="num">Karşılama</th><th class="num" title="Kendi karşılamasından sonra ilk atağı kendisi yaptı">Atağa çıktı</th><th class="num">Sayı</th><th class="num">Hata</th><th class="num">Blok yedi</th><th class="num">Sayı %</th><th class="num">Verim</th><th class="num" title="Kendi karşılaması ++ ya da + iken">İyi karşılamada<small>++ / +</small></th><th class="num" title="Kendi karşılaması ! ya da − iken">Kötü karşılamada<small>! / −</small></th><th class="num" title="Kendi karşılamasından sonra olmayan bütün atakları">Diğer atakları</th></tr></thead><tbody>${ps.map(o=>`<tr><td>${pName(T,o.no)}</td><td class="num"><b>${o.n}</b></td><td class="num"><b>${o.a.n}</b><small>%${pct(o.a.n,o.n)}</small></td>${o.a.n?`<td class="num">${o.a.k}</td><td class="num">${o.a.e}</td><td class="num">${o.a.b}</td><td class="num"><b>%${o.a.kp}</b></td><td class="num ${effC(o.a.eff)}"><b>${pctS(o.a.eff)}</b></td>`:'<td class="num" colspan="5" style="opacity:.5;text-align:center">atağa çıkmadı</td>'}${ef(o.gd)}${ef(o.bd)}${ef(o.ot)}</tr>`).join('')}</tbody></table></div>`;
+}
+const K1HINT='İlk atak = karşılamadan sonra takımın yaptığı ilk atak (defansa geçmeden önce). Bölge atak varyasyonundan gelir: 4 sol kanat, 3 orta (kısa, kurşun, ense, tek ayak), 2 sağ kanat, 6 pipe, 1 D topu, P pasör 2. temas. Hücrede büyük sayı: sayı %, altında atak sayısı ve o satırdaki ataklar içindeki payı; renk verime göre. Verim = (sayı − hata − blok yedi) ÷ atak. Avantaj topu atak sayılmaz. Sadece çizgiyle girilen ralliler hesaplanır; ace yenen (=) ve direkt geçen (/) karşılamalar dahil değil.';
+function k1Body(T,rs){
+  const L=k1Recs(T,rs);
+  if(!L.length)return '<p class="empty">Henüz çizgiyle girilmiş karşılama ve atak yok. Servis çizgisinden sonra hücum çizgisini de çizince, karşılama notuna göre hangi bölgeden ve ne verimle atak yapıldığı burada görünür.</p>';
+  return `<h4 class="h4">Karşılama notuna göre ilk atak</h4>${k1Matrix(L)}${k1Bars(L)}<h4 class="h4" style="margin-top:16px">Oyuncunun kendi karşılamasından sonra atağı</h4>${k1Players(T,rs,L)}<p class="hint">${K1HINT}</p>`;
+}
 function renderStats(){
   const s=statSel===null||statSel>st.setNo?st.setNo:statSel,rs=st.rallies.filter(r=>s==='all'||r.set===s);
   const sets=[];for(let i=1;i<=st.setNo;i++)sets.push(i);
@@ -1233,6 +1373,8 @@ function renderStats(){
   const flow=card('Sayı akışı',`<div class="figs">${figSets.map(i=>`<div><div class="fig" data-fs="${i}"></div>${s==='all'?`<p class="hint" style="text-align:center;margin:2px 0 0">${i}. set</p>`:''}</div>`).join('')}</div>`,1,`çizgi yukarıdaysa ${esc(tm('A').name)}, aşağıdaysa ${esc(tm('B').name)} önde`);
   const pl=T=>card(`Oyuncular · ${esc(tm(T).name)}`,plTable(T,rs)+'<p class="hint">Sayı = hücum + blok + ace. Hata = oyuncuya işaretlenen rakip hatası. +/− = sayı − servis hatası − hata. Ace ve servis hatası servisi atana kendiliğinden yazılır.</p>',1);
   const rc=T=>card(`Karşılama · ${esc(tm(T).name)}`,rcTable(T,rs)+`<p class="hint">${RCHINT}</p>`,1);
+  const rzc=T=>T==='B'&&!rcRecs('B',rs).length?'':card(`Karşılama bölgeleri · ${esc(tm(T).name)}`,rzBody(T,rs),1,'oyuncu hangi bölgeden, nasıl karşıladı');
+  const k1c=T=>T==='B'&&!k1Recs('B',rs).length?'':card(`Karşılamadan atağa · ${esc(tm(T).name)}`,k1Body(T,rs),1,'karşılama notuna göre ilk atak');
   const att=T=>card(`Hücum · ${esc(tm(T).name)}`,attTable(T,rs)+`<p class="hint">${ATHINT}</p>`,1);
   const map=T=>card(`Çizgi haritası · ${esc(tm(T).name)}`,mapSVG(T,rs)+mapLegend());
   const smap=T=>card(`Servis yönü · ${esc(tm(T).name)}`,serveMapSVG(T,rs)+SRVLEG());
@@ -1244,7 +1386,7 @@ function renderStats(){
   const srv=T=>card(`Servisçiler · ${esc(tm(T).name)}`,srvTable(T,rs)+'<p class="hint">Sayı: kendi servisindeyken takımın aldığı sayı. Seri: bir servis sırasında üst üste alınan en çok sayı.</p>');
   const subs=card('Değişiklikler ve molalar',`<div class="figs">${(s==='all'?sets:[s]).map(subsHTML).join('')}</div>`,1);
   const rep=`<div class="card wide"><details id="repdet"><summary>Rapor metni (maçın tamamı)</summary><textarea id="reptxt" readonly aria-label="Rapor metni"></textarea></details></div>`;
-  $('#stats').innerHTML=sel+`<div class="sgrid">${flow}${pl('A')}${pl('B')}${rc('A')}${rc('B')}${att('A')}${att('B')}${play('A')}${play('B')}${smap('A')}${smap('B')}${map('A')}${map('B')}${dig('A')}${dig('B')}${tags}${rot('A')}${rot('B')}${srv('A')}${srv('B')}${subs}${rcset}${rep}</div>`;
+  $('#stats').innerHTML=sel+`<div class="sgrid">${flow}${pl('A')}${pl('B')}${rc('A')}${rc('B')}${rzc('A')}${rzc('B')}${k1c('A')}${k1c('B')}${att('A')}${att('B')}${play('A')}${play('B')}${smap('A')}${smap('B')}${map('A')}${map('B')}${dig('A')}${dig('B')}${tags}${rot('A')}${rot('B')}${srv('A')}${srv('B')}${subs}${rcset}${rep}</div>`;
   $('#reptxt').value=reportText();
   drawFigs();
 }
@@ -1259,6 +1401,8 @@ function reportText(){
     const x=tagStats(T,all);
     out.push('',`== ${nm(T)} ==`);
     out.push(`Kazanılan ${x.w} sayı: `+TAGS.map(([k,n])=>`${n} ${x.c[k]}`).join(', ')+`, etiketsiz ${x.none}. Rakibe hatayla verilen: ${x.given}.`);
+    {const loc=rcRecs(T,all).filter(x=>x.z!=null);if(loc.length)out.push('Karşılama bölgeleri: '+RZ_ORDER.map(z=>{const a=rzAgg(loc.filter(x=>x.z===z));return a.n?`${z} (${RZ_NM[z]}) ${a.n} top, pozitif %${a.pos}`:''}).filter(Boolean).join(' · '))}
+    {const L=k1Recs(T,all);if(L.length)out.push('Karşılamadan ilk atak: '+K1G.map(g=>{const at=L.filter(x=>x.g===g).map(k1A).filter(Boolean);if(!at.length)return '';const t=attAgg(at);return `${rgSym(g)} sonrası ${at.length} atak (sayı %${t.kp}, verim ${pctS(t.eff)}; `+AZ.map(([z,sy])=>{const c=at.filter(a=>k1Z(a)===z).length;return c?`${sy} %${pct(c,at.length)}`:''}).filter(Boolean).join(', ')+')'}).filter(Boolean).join(' · '))}
     const rk=rcStats(T,all);if(rk.tot.n)out.push(`Karşılama: ${rk.tot.n} (pozitif %${rk.tot.pos}, ++ %${rk.tot.perf}, verim ${rk.tot.eff<0?'−%'+(-rk.tot.eff):'%'+rk.tot.eff}) · `+rk.rows.map(o=>`${o.no==='?'?'bilinmiyor':'#'+o.no+(nmOf(T,o.no)?' '+nmOf(T,o.no):'')} ${o.n} (poz %${o.pos})`).join(', '));
     const ak=attStats(T,all);if(ak.tot.att)out.push(`Hücum: ${ak.tot.att} deneme, ${ak.tot.k} sayı (%${ak.tot.kp}), verim ${pctS(ak.tot.eff)} · `+ak.rows.map(o=>`#${o.no}${nmOf(T,o.no)?' '+nmOf(T,o.no):''} ${o.k}/${o.att}`).join(', '));
     const ss=setStats(T,all);if(ss.n)out.push('Pas: '+ss.by.map(o=>`${o.n} ${o.c} (sonraki atak sayı %${o.kp})`).join(', '));
@@ -1293,6 +1437,12 @@ table{width:100%;border-collapse:collapse;margin:2px 0 8px;font-size:12px}th{fon
 svg{max-width:100%;height:auto;display:block}svg text{font:11px sans-serif;fill:#555}svg .fl{font-weight:700;fill:#111}
 .btn{position:fixed;right:16px;top:16px;font:600 15px sans-serif;padding:11px 16px;border-radius:9px;border:0;background:#e9773e;color:#1a0d05;cursor:pointer}
 .scroll{overflow-x:auto}
+.k1lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:#555;margin:2px 0 6px}.k1lg span{display:inline-flex;align-items:center;gap:5px}.k1lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.k1b{display:grid;grid-template-columns:8em 1fr;gap:8px;align-items:center;margin:4px 0;font-size:12px}.k1bar{display:flex;height:20px;border-radius:5px;overflow:hidden;background:#eef1f5}.k1bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden}
+.k1lg i,.k1bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+th small{display:block;font-weight:500}
+.rzg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}.rzg .sec{page-break-inside:avoid}
+svg,circle,rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{.btn{display:none}body{padding:0}}
 @media(max-width:640px){.two{grid-template-columns:1fr}}
 </style></head><body><button class="btn" onclick="window.print()">Yazdır / PDF kaydet</button>
@@ -1300,6 +1450,8 @@ svg{max-width:100%;height:auto;display:block}svg text{font:11px sans-serif;fill:
 <h2>Oyuncu istatistikleri</h2>${['A','B'].map(T=>`<h3>${esc(tm(T).name)}</h3>${plTable(T,all)}`).join('')}
 <p class="hint">Sayı = hücum + blok + ace. Hata = oyuncuya işaretlenen rakip hatası. +/− = sayı − servis hatası − hata.</p>
 <h2>Karşılama</h2>${['A','B'].map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3>${rcTable(T,all)}</div>`).join('')}<p class="hint">${RCHINT}</p>
+<h2>Karşılama bölgeleri</h2>${['A','B'].filter(T=>rcRecs(T,all).length).map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3>${rzReport(T,all)}</div>`).join('')||'<p class="empty">Henüz karşılama yok.</p>'}${RZLEG()}
+<h2>Karşılamadan atağa</h2>${['A','B'].filter(T=>k1Recs(T,all).length).map(T=>{const L=k1Recs(T,all);return `<div class="sec"><h3>${esc(tm(T).name)}</h3>${k1Matrix(L)}${k1Bars(L)}<h4 class="h4" style="margin-top:10px">Oyuncunun kendi karşılamasından sonra atağı</h4>${k1Players(T,all,L)}</div>`}).join('')||'<p class="empty">Henüz çizgiyle girilmiş karşılama ve atak yok.</p>'}<p class="hint">${K1HINT}</p>
 <h2>Hücum</h2>${['A','B'].map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3>${attTable(T,all)}</div>`).join('')}<p class="hint">${ATHINT}</p>
 <h2>Pas ve atak varyasyonu</h2>${['A','B'].map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3><div class="two"><div>${setTable(T,all)}</div><div>${varTable(T,all)}</div></div></div>`).join('')}
 <h2>Servis yönü haritası</h2>${two(T=>serveMapSVG(T,all))}${SRVLEG()}
@@ -1539,6 +1691,7 @@ document.addEventListener('click',e=>{
   if(d.rcmode){st.rcMode=d.rcmode;save();renderStats();renderAlerts();return}
   if(d.tab){tab=d.tab;document.body.dataset.tab=tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('#pane-mac').hidden=tab!=='mac';$('#pane-tm').hidden=tab!=='tm';$('#pane-st').hidden=tab!=='st';$('#pane-ky').hidden=tab!=='ky';window.scrollTo(0,0);if(tab==='mac')requestAnimationFrame(()=>layout(true));if(tab==='st')renderStats();if(tab==='ky')renderKayit();return}
   if(d.sset){statSel=d.sset==='all'?'all':+d.sset;renderStats();return}
+  if(d.rz!==undefined){const i=d.rz.indexOf('|');rzSel[d.rz.slice(0,i)]=d.rz.slice(i+1);renderStats();return}
   if(d.dlrep){saveReport();return}
   if(d.bk){saveBackup(JSON.parse(snap()));return}
   if(d.bkall){saveAll();return}
