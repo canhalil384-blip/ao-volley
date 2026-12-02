@@ -1,5 +1,5 @@
 // AO Volley · çevrimdışı çalışma
-const CACHE='ao-volley-6892415c47';
+const CACHE='ao-volley-8814b70e06';
 const FILES=["index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));
@@ -13,7 +13,7 @@ self.addEventListener('fetch',e=>{
   const nav=r.mode==='navigate',key=nav?'index.html':r;
   e.respondWith(caches.open(CACHE).then(async c=>{
     const hit=await c.match(key,{ignoreSearch:true});
-    const net=fetch(r).then(res=>{if(res&&res.ok&&res.type==='basic'&&!res.redirected)c.put(key,res.clone());return res}).catch(()=>null);
+    const net=fetch(nav?'index.html':r.url,{cache:'no-cache'}).then(res=>{if(res&&res.ok&&res.type==='basic'&&!res.redirected)c.put(key,res.clone());return res}).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
     const res=await net;
     return res||(nav?(await c.match('index.html'))||Response.error():Response.error());
