@@ -203,6 +203,8 @@ button small{font-weight:500;opacity:.75}
 .pick .pkn{display:flex;flex-wrap:wrap;gap:6px}
 .pick .pkn input{width:5.5em;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 10px}
 .stkq{min-height:36px;font-size:13px;padding:0 10px}
+.mtype{padding:10px 14px;margin:0 0 16px}
+.mtype .bar{gap:10px 14px}
 .updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:12px;background:var(--acc);color:var(--accInk);font-weight:700;padding:8px 8px 8px 16px;border-radius:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.8)}
 .updbar[hidden]{display:none}
 .updbar button{background:#141a22;color:#fff;border-color:#141a22;min-height:40px}
@@ -355,6 +357,7 @@ body::before{content:"";position:fixed;z-index:7;top:0;left:0;right:0;height:env
 
 <div id="pane-tm" role="tabpanel" aria-labelledby="tab-tm" hidden>
   <div class="paneh"><h2>Takımlar</h2><p>Dizilim, libero, oyuncu değişikliği ve kadro</p></div>
+  <div class="card mtype"><div class="bar"><b>Maç türü</b><div class="grp" role="group" aria-label="Maç türü" id="mtype"><button data-midi="0" aria-pressed="true">Normal</button><button data-midi="1" aria-pressed="false">Midi</button></div><span class="hint" style="margin:0" id="mtypeh"></span></div></div>
   <div class="teams">
     <section class="panel" id="panelA" aria-label="Bizim takım"></section>
     <section class="panel" id="panelB" aria-label="Rakip takım"></section>
@@ -369,7 +372,7 @@ body::before{content:"";position:fixed;z-index:7;top:0;left:0;right:0;height:env
       <details id="bkdet"><summary>Yedek metni (kopyala / yapıştır)</summary><textarea id="bktxt" spellcheck="false" aria-label="Yedek metni"></textarea><div class="bar"><button data-bkcopy="1">Metni kopyala</button><button data-bkload="1">Metinden yükle</button></div></details></section>
     <section class="card wide"><h3>Maç arşivi <small>bu cihazda, en fazla 20 maç</small></h3><div class="bar" style="margin-bottom:12px"><button class="dlb" data-bkall="1">Tüm kayıtları tek dosyada indir</button><span class="hint" style="margin:0">Açık maç ve arşivdeki bütün maçlar. Başka cihaza ya da uygulamaya taşımak için.</span></div><ul class="arc" id="arc"></ul></section>
   </div>
-  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">1.4</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
+  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">1.5</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
 </div>
 </main>
 
@@ -409,7 +412,7 @@ function fresh(){
       A:mkTeam('Bizim takım',[[7,'Defne','P'],[10,'Selin','S'],[4,'Ayşe','O'],[11,'Zeynep','PÇ'],[9,'Elif','S'],[14,'Naz','O'],[1,'Ece','L'],[2,'Melis','L'],[3,'Cansu','S'],[8,'İpek','O'],[15,'Duru','P'],[12,'Ada','PÇ']],[7,10,4,11,9,14]),
       B:mkTeam('Rakip',[[2,'','P'],[5,'','S'],[8,'','O'],[12,'','PÇ'],[6,'','S'],[17,'','O'],[13,'','L'],[9,'','S'],[18,'','O'],[3,'','P']],[2,5,8,12,6,17])
     },
-    score:{A:0,B:0},serve:'A',first:'A',setNo:1,sets:[],won:{A:0,B:0},done:null,over:false,mid:'m'+Date.now(),names:true,recv:true,lock:false,quick:true,pen:false,penSet:false,rallies:[],tagSkip:-1,rcMode:'A',rgN:{},stk:{A:false,B:false},live:{rc:null,rg:null,acts:[],rskip:false,ph:{}},pos:{},draw:[]};
+    score:{A:0,B:0},serve:'A',first:'A',setNo:1,sets:[],won:{A:0,B:0},done:null,over:false,mid:'m'+Date.now(),names:true,recv:true,lock:false,quick:true,pen:false,penSet:false,rallies:[],tagSkip:-1,rcMode:'A',rgN:{},stk:{A:false,B:false},midi:false,srun:0,live:{rc:null,rg:null,acts:[],rskip:false,ph:{}},pos:{},draw:[]};
 }
 
 let st=null,vert=false,tool='move',color=COLORS[0][0],orient='auto',drag=null,cur=null,tab='mac',statSel=null,wl=null,wantWake=false,dl=null,popI=-1,animNext=false,animRaf=0,docked=false,scrollG=null;
@@ -465,7 +468,7 @@ function pushSnap(s){hist.push(s);if(hist.length>120)hist.shift()}
 function save(){store(st)}
 function change(fn){pushSnap(snap());fn();renderAll();save()}
 function undo(){const s=hist.pop();if(!s)return;st=normalize(JSON.parse(s));renderAll();renderRoster('A');renderRoster('B');save()}
-function normalize(o){o.rallies=o.rallies||[];if(!o.stk)o.stk={A:false,B:false};if(!o.mid)o.mid='m'+Date.now();if(o.quick===undefined)o.quick=true;o.pen=!!o.pen;o.penSet=!!o.penSet;const fx=a=>{if(a.sty==='kisa')a.sty='orta';if(a.va==='3')a.va='kisa';if(a.vsug==='3')a.vsug='kisa';if(a.ssug==='kisa')a.ssug='orta'};o.rallies.forEach(r=>(r.acts||[]).forEach(fx));if(o.live&&o.live.acts)o.live.acts.forEach(fx);o.live=o.live||{rc:null,rg:null,acts:[],rskip:false,ph:{}};o.live.acts=o.live.acts||[];o.live.ph=o.live.ph||{};if(!o.rcMode)o.rcMode='A';o.rgN=o.rgN||{};o.rallies.forEach(r=>{if(r.by===undefined)r.by=(r.tag==='as'||r.tag==='srvh')?(r.sv||''):(r.tag?'':null)});if(o.tagSkip===undefined)o.tagSkip=-1;['A','B'].forEach(T=>{const t=o.teams[T];t.rot=t.rot||0;t.notes=t.notes||{};t.pairs=t.pairs||[];if(t.toAt===undefined)t.toAt=-1});return o}
+function normalize(o){o.rallies=o.rallies||[];if(!o.stk)o.stk={A:false,B:false};o.midi=!!o.midi;o.srun=o.srun||0;if(!o.mid)o.mid='m'+Date.now();if(o.quick===undefined)o.quick=true;o.pen=!!o.pen;o.penSet=!!o.penSet;const fx=a=>{if(a.sty==='kisa')a.sty='orta';if(a.va==='3')a.va='kisa';if(a.vsug==='3')a.vsug='kisa';if(a.ssug==='kisa')a.ssug='orta'};o.rallies.forEach(r=>(r.acts||[]).forEach(fx));if(o.live&&o.live.acts)o.live.acts.forEach(fx);o.live=o.live||{rc:null,rg:null,acts:[],rskip:false,ph:{}};o.live.acts=o.live.acts||[];o.live.ph=o.live.ph||{};if(!o.rcMode)o.rcMode='A';o.rgN=o.rgN||{};o.rallies.forEach(r=>{if(r.by===undefined)r.by=(r.tag==='as'||r.tag==='srvh')?(r.sv||''):(r.tag?'':null)});if(o.tagSkip===undefined)o.tagSkip=-1;['A','B'].forEach(T=>{const t=o.teams[T];t.rot=t.rot||0;t.notes=t.notes||{};t.pairs=t.pairs||[];if(t.toAt===undefined)t.toAt=-1});return o}
 function valid(o){return o&&o.v===2&&o.teams&&['A','B'].every(T=>o.teams[T]&&Array.isArray(o.teams[T].roster)&&o.teams[T].lineup)&&o.score&&Array.isArray(o.draw)}
 
 /* ---------- match logic ---------- */
@@ -492,16 +495,17 @@ function point(T,fin){
   if(fin){ra.tag=fin.tag;ra.by=fin.by==null?null:fin.by;if(fin.tag==='as')ra.rg='='}
   st.live=newLive();
   s[T]++;
-  if(st.serve!==T){st.serve=T;rotate(T,1)}
+  const tg=st.setNo===5?15:25,ends=s[T]>=tg&&s[T]-s[O]>=2;
+  if(st.serve!==T){st.serve=T;rotate(T,1);st.srun=0}
+  else if(st.midi){st.srun=(st.srun||0)+1;if(st.srun>=2&&!ends){const sv=ra.sv;rotate(T,1);rotate(O,1);st.srun=0;ra.mr=1;setTimeout(()=>flash(`Midi kuralı: ${sv?'#'+sv+' ':''}2 servis attı, iki takım da bir rotasyon döndü.`),0)}}
   ra.A=s.A;ra.B=s.B;st.rallies.push(ra);
   st.pos={};
-  const tg=st.setNo===5?15:25;
   animNext=true;
   if(s[T]>=tg&&s[T]-s[O]>=2){st.sets.push({A:s.A,B:s.B,subs:{A:tm('A').subLog.slice(),B:tm('B').subLog.slice()},to:{A:tm('A').to,B:tm('B').to}});st.won[T]++;st.done=T;st.over=st.won[T]===3;setTimeout(()=>archiveCurrent(true),0)}
   renderAll();save();
 }
 function startSet(){
-  st.score={A:0,B:0};st.done=null;st.serve=st.first;st.pos={};st.draw=[];st.live=newLive();popI=-1;
+  st.srun=0;st.score={A:0,B:0};st.done=null;st.serve=st.first;st.pos={};st.draw=[];st.live=newLive();popI=-1;
   ['A','B'].forEach(T=>{const t=tm(T);t.lineup=t.start?{...t.start}:benchedLineup(T);t.libOut=null;t.subs=0;t.to=0;t.toAt=-1;t.rot=0;t.subLog=[];t.pairs=[]});
 }
 function nextSet(){if(!st.done||st.over)return;change(()=>{st.setNo++;st.first=other(st.first);startSet()})}
@@ -1028,6 +1032,7 @@ function setterStart(T,z){
 }
 function renderTeam(T){
   const t=tm(T),act=document.activeElement,c=onCourt(T);
+  if(T==='A'){document.querySelectorAll('#mtype button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.midi==='1')===!!st.midi));$('#mtypeh').textContent=st.midi?'Midi: aynı oyuncu üst üste 2 sayı kazanınca 3. servisten önce iki takım da bir rotasyon döner.':'Normal voleybol kuralları.'}
   {const lk=luLocked(T);$('#luh'+T).hidden=!lk;$('#stk'+T).setAttribute('aria-pressed',!!(st.stk&&st.stk[T]));const sz=setterZ(T);document.querySelectorAll(`#szg${T} button`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.szgo.split('|')[1]===sz));}
   const ni=$('#name'+T);if(ni!==act)ni.value=t.name;
   Z.forEach(z=>{
@@ -1057,10 +1062,10 @@ function renderScore(){
     $('#sn'+T).textContent=t.name;$('#pt'+T).textContent=st.score[T];
     $('#tm'+T).classList.toggle('srv',st.serve===T&&!st.done);
     const rcs=st.rallies.filter(r=>r.set===st.setNo&&other(r.srv)===T&&r.rg!=null),pz=rcs.filter(r=>r.rg==='#'||r.rg==='+').length;
-    $('#m'+T).textContent=`Mola ${t.to}/2 · Değişiklik ${t.subs}/6${rcs.length?` · Karşılama poz. %${pct(pz,rcs.length)}`:''}`;
+    $('#m'+T).textContent=`${st.midi&&st.serve===T&&!st.done?`Servis ${(st.srun||0)+1}/2 · `:''}Mola ${t.to}/2 · Değişiklik ${t.subs}/6${rcs.length?` · Karşılama poz. %${pct(pz,rcs.length)}`:''}`;
     document.querySelector(`[data-point="${T}"]`).disabled=!!st.done;
   }
-  $('#setno').textContent=`${st.setNo}. set${st.setNo===5?' · 15 sayı':''}`;
+  $('#setno').textContent=`${st.setNo}. set${st.setNo===5?' · 15 sayı':''}${st.midi?' · Midi':''}`;
   $('#ctx').textContent=`${tm('A').name} – ${tm('B').name} · ${st.over?'Maç bitti':st.setNo+'. set'}`;
   $('#sets').textContent=`${st.won.A} – ${st.won.B}`;
   $('#hist').textContent=st.sets.map(s=>`${s.A}-${s.B}`).join(' · ');
@@ -1519,7 +1524,7 @@ svg,circle,rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{.btn{display:none}body{padding:0}}
 @media(max-width:640px){.two{grid-template-columns:1fr}}
 </style></head><body><button class="btn" onclick="window.print()">Yazdır / PDF kaydet</button>
-<p class="meta" style="font-weight:700;color:#ff6a14;letter-spacing:.01em">AO Volley · Maç raporu</p><h1>${esc(A)} – ${esc(B)}</h1><p class="meta">${esc(date)}</p><p class="res">${esc(res)}</p>
+<p class="meta" style="font-weight:700;color:#ff6a14;letter-spacing:.01em">AO Volley · ${st.midi?'Midi maç raporu':'Maç raporu'}</p><h1>${esc(A)} – ${esc(B)}</h1><p class="meta">${esc(date)}</p><p class="res">${esc(res)}</p>
 <h2>Oyuncu istatistikleri</h2>${['A','B'].map(T=>`<h3>${esc(tm(T).name)}</h3>${plTable(T,all)}`).join('')}
 <p class="hint">Sayı = hücum + blok + ace. Hata = oyuncuya işaretlenen rakip hatası. +/− = sayı − servis hatası − hata.</p>
 <h2>Karşılama</h2>${['A','B'].map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3>${rcTable(T,all)}</div>`).join('')}<p class="hint">${RCHINT}</p>
@@ -1718,6 +1723,7 @@ document.addEventListener('click',e=>{
   if(d.pkx){luSel=null;renderTeam(d.pkx);renderPick(d.pkx);return}
   if(d.luedit){luEdit=true;renderTeam('A');renderTeam('B');flash('Dizilim düzenlemeye açık. Maç modunu kapatıp açınca yeniden kilitlenir.');return}
   if(d.auto){autoLineup(d.auto);return}
+  if(d.midi!==undefined){const on=d.midi==='1';if(on===!!st.midi)return;change(()=>{st.midi=on;st.srun=0});flash(on?'Midi maçı: 2 serviste bir iki takım da döner.':'Normal maç kuralları.');return}
   if(d.updchk){checkUpd();return}
   if(d.reload){save();location.reload();return}
   if(d.szgo){const [T,z]=d.szgo.split('|');setterStart(T,+z);return}

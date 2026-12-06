@@ -1,5 +1,5 @@
 // AO Volley · çevrimdışı çalışma
-const CACHE='ao-volley-8814b70e06';
+const CACHE='ao-volley-88d11637ff';
 const FILES=["index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));
