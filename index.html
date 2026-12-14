@@ -201,6 +201,10 @@ button small{font-weight:500;opacity:.75}
 .cell.sel{background:#ffd9b8!important;box-shadow:inset 0 0 0 4px #ff6a00!important;transform:translateY(-1px)}
 .cell input{cursor:pointer;caret-color:transparent}
 .cell input:focus{outline:none}
+.subq{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,122,26,.55);background:var(--accSoft);font-size:14px}
+.subq[hidden]{display:none}
+.subq span{flex:1 1 220px}
+.subq .go{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .luh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}
 .luh[hidden]{display:none}
 .pick{margin-top:10px;border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--bg2);display:grid;gap:8px}
@@ -250,6 +254,21 @@ tr.on td.n input{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc);fon
 .ssel h2{font:700 24px/1.15 var(--ff);letter-spacing:-.02em;margin:0 12px 0 0}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .card.wide{grid-column:1/-1}
+.dv .st{font-size:12.5px}
+.dv .st th,.dv .st td{padding:5px 5px}
+.dv .gh th{text-align:center;color:var(--ink);border-bottom:1px solid var(--line2)}
+.dv th.c,.dv td.zc{text-align:center}
+.zb{display:inline-block;min-width:18px;height:18px;line-height:16px;border:1.5px solid var(--ink);border-radius:3px;font-size:11px;font-weight:700;text-align:center}
+.zb.s{border-color:var(--mute)}
+.dv tr.dvset td{background:rgba(255,255,255,.02);color:var(--mute)}
+.dvs{width:auto;min-width:360px;margin-bottom:6px}
+.dvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;margin-top:8px}
+.dvh{margin-top:14px}
+@media(max-width:900px){.dvb{grid-template-columns:minmax(0,1fr)}}
+.sumg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.sum{margin:4px 0 4px;padding-left:20px;font-size:14px}
+.sum li{margin:4px 0}
+@media(max-width:760px){.sumg{grid-template-columns:minmax(0,1fr)}}
 .rzc{margin:0 0 12px}
 .k1lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin:2px 0 8px}
 .k1lg span{display:inline-flex;align-items:center;gap:6px}
@@ -386,7 +405,7 @@ body::before{content:"";position:fixed;z-index:7;top:0;left:0;right:0;height:env
       <details id="bkdet"><summary>Yedek metni (kopyala / yapıştır)</summary><textarea id="bktxt" spellcheck="false" aria-label="Yedek metni"></textarea><div class="bar"><button data-bkcopy="1">Metni kopyala</button><button data-bkload="1">Metinden yükle</button></div></details></section>
     <section class="card wide"><h3>Maç arşivi <small>bu cihazda, en fazla 20 maç</small></h3><div class="bar" style="margin-bottom:12px"><button class="dlb" data-bkall="1">Tüm kayıtları tek dosyada indir</button><span class="hint" style="margin:0">Açık maç ve arşivdeki bütün maçlar. Başka cihaza ya da uygulamaya taşımak için.</span></div><ul class="arc" id="arc"></ul></section>
   </div>
-  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">1.7</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
+  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">1.9</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
 </div>
 </main>
 
@@ -476,6 +495,7 @@ const benchXY=(T,i)=>T==='A'?[-EX+36+i*48,H+44]:[W+EX-36-i*48,H+44];
 
 let tt;
 function flash(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms||3200)}
+const flashing=()=>$('#toast').classList.contains('on')&&/FIVB|aşıldı/.test($('#toast').textContent);
 let ntQ=[];function notify(m){if(!m)return;if(!ntQ.length)setTimeout(()=>{const x=ntQ.join(' ');ntQ=[];flash(x,2600+x.length*25)},0);ntQ.push(m)}
 function store(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY)||'null');localStorage.setItem(KEY,JSON.stringify(v));return true}catch(_){return null}}
 const snap=()=>JSON.stringify(st);
@@ -506,7 +526,7 @@ function point(T,fin){
   const lv=st.live||newLive();popI=-1;
   if(zero())['A','B'].forEach(X=>{tm(X).start=benchedLineup(X)});
   const s=st.score,O=other(T);
-  const ra={set:st.setNo,srv:st.serve,sv:tm(st.serve).lineup[1]||'',rot:{A:tm('A').rot||0,B:tm('B').rot||0},sz:{A:setterZ('A'),B:setterZ('B')},on:{A:onList('A'),B:onList('B')},w:T,tag:null,by:null,rc:lv.rc,rg:lv.rg,rskip:!!lv.rskip,acts:lv.acts.map(a=>({...a}))};if(lv.gap!=null)ra.gap=lv.gap;
+  const ra={t:Date.now(),set:st.setNo,srv:st.serve,sv:tm(st.serve).lineup[1]||'',rot:{A:tm('A').rot||0,B:tm('B').rot||0},sz:{A:setterZ('A'),B:setterZ('B')},on:{A:onList('A'),B:onList('B')},w:T,tag:null,by:null,rc:lv.rc,rg:lv.rg,rskip:!!lv.rskip,acts:lv.acts.map(a=>({...a}))};if(lv.gap!=null)ra.gap=lv.gap;
   if(fin){ra.tag=fin.tag;ra.by=fin.by==null?null:fin.by;if(fin.tag==='as')ra.rg='='}
   st.live=newLive();
   s[T]++;
@@ -583,9 +603,11 @@ function doSub(T,o,i){
   else if(tm(T).subs>6)flash(`${tm(T).name}: bu sette 6 değişiklik hakkı aşıldı.`);
   return true;
 }
-function setZone(T,z,val){
+let subQ=null;
+function setZone(T,z,val,force){
   const t=tm(T),no=val.replace(/\D/g,'').slice(0,2),prev=t.lineup[z]||'';
   if(no===prev){renderTeam(T);return}
+  if(!force&&!zero()&&!st.done&&no&&prev&&!zOf(T,no)&&!isLib(T,prev)&&!isLib(T,no)){subQ={T,z,prev,no};renderTeam(T);renderPick(T);return}
   if(!no){change(()=>{if(isLib(T,prev)){t.lineup[z]=t.libOut||'';t.libOut=null}else t.lineup[z]='';st.pos={}});return}
   const oz=zOf(T,no);
   if(isLib(T,no)&&FRONT.includes(z)){flash('Libero ön hatta oynayamaz.');renderTeam(T);return}
@@ -989,6 +1011,7 @@ function teamPanel(T){
   <div class="lab">Dizilim <small>bölgeye dokun, sonra oyuncuyu seç</small></div>
   <div class="mini"><div class="net">File</div>${[4,3,2].map(cell).join('')}${[5,6,1].map(cell).join('')}</div>
   <p class="hint luh" id="luh${T}" hidden>Maç modu açık ve set sürüyor: dizilim kilitli. Oyuncu değişikliğini aşağıdaki <b>Değiştir</b> ile yap. <button data-luedit="${T}">Yine de düzenle</button></p>
+  <div class="subq" id="subq${T}" hidden></div>
   <div class="pick" id="pick${T}" hidden></div>
   <div class="bar rotb"><button data-rot="${T}" title="Saat yönünde bir rotasyon">↻ Döndür</button><button data-unrot="${T}" title="Bir rotasyon geri">↺ Geri döndür</button></div>
   <div class="lab">Otomatik dizilim <small>kadrodaki rollere göre</small></div>
@@ -1062,6 +1085,7 @@ function setterStart(T,z){
 function renderTeam(T){
   const t=tm(T),act=document.activeElement,c=onCourt(T);
   if(T==='A'){document.querySelectorAll('#mtype button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.midi==='1')===!!st.midi));$('#mtypeh').textContent=st.midi?'Midi: aynı oyuncu üst üste 2 sayı kazanınca 3. servisten önce iki takım da bir rotasyon döner.':'Normal voleybol kuralları.'}
+  {const q=$('#subq'+T);if(subQ&&subQ.T===T){q.hidden=false;q.innerHTML=`<span><b>Set sürüyor:</b> #${esc(subQ.prev)} yerine #${esc(subQ.no)} girsin.</span><button class="go" data-subq="sub">Oyuncu değişikliği say</button><button data-subq="fix">Sadece dizilimi düzelt</button><button data-subq="no">Vazgeç</button>`}else{q.hidden=true;q.innerHTML=''}}
   {const lk=luLocked(T);$('#luh'+T).hidden=!lk;$('#stk'+T).setAttribute('aria-pressed',!!(st.stk&&st.stk[T]));const sz=setterZ(T);document.querySelectorAll(`#szg${T} button`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.szgo.split('|')[1]===sz));}
   const ni=$('#name'+T);if(ni!==act)ni.value=t.name;
   Z.forEach(z=>{
@@ -1412,8 +1436,8 @@ function rzBody(T,rs){
 }
 function rzReport(T,all){
   const L=rcRecs(T,all),loc=L.filter(x=>x.z!=null);if(!loc.length)return '<p class="empty">Yeri işaretli karşılama yok.</p>';
-  const ps=rzPlayers(loc).filter(p=>p.no!=='?');
-  return `<div class="two"><div>${rzMapSVG(T,L,'Takım',1)}</div><div>${rzTable(L)}</div></div>${rzMatrix(T,L)}`+(ps.length?`<div class="rzg">${ps.map(p=>{const q=L.filter(x=>x.no===p.no);return `<div class="sec"><h3 style="margin:6px 0 4px">#${esc(p.no)}${nmOf(T,p.no)?' '+esc(nmOf(T,p.no)):''} <small style="display:inline">${p.n} top · pozitif %${rzAgg(q.filter(x=>x.z!=null)).pos}</small></h3>${rzMapSVG(T,q,'#'+p.no,1)}</div>`}).join('')}</div>`:'');
+  const ps=rzPlayers(loc).filter(p=>p.no!=='?'&&p.n>=5);
+  return `<div class="two"><div>${rzMapSVG(T,L,'Takım',1)}</div><div>${rzTable(L)}</div></div>${rzMatrix(T,L)}`+(ps.length?`<div class="rzg">${ps.map(p=>{const q=L.filter(x=>x.no===p.no);return `<div class="sec"><h3 style="margin:6px 0 4px">#${esc(p.no)}${nmOf(T,p.no)?' '+esc(nmOf(T,p.no)):''} <small style="display:inline">${p.n} top · pozitif %${rzAgg(q.filter(x=>x.z!=null)).pos}</small></h3>${rzMapSVG(T,q,'#'+p.no,1)}</div>`}).join('')}</div><p class="hint">Oyuncu haritaları: yeri işaretli en az 5 karşılaması olan oyuncular.</p>`:'');
 }
 /* ---------- reception -> first attack ---------- */
 const AZ=[['4','4','Sol kanat'],['3','3','Orta'],['2','2','Sağ kanat'],['6','6','Pipe'],['1','1','D topu'],['p','P','Pasör'],['?','?','Bilinmiyor']];
@@ -1475,6 +1499,127 @@ function k1Body(T,rs){
   if(!L.length)return '<p class="empty">Henüz çizgiyle girilmiş karşılama ve atak yok. Servis çizgisinden sonra hücum çizgisini de çizince, karşılama notuna göre hangi bölgeden ve ne verimle atak yapıldığı burada görünür.</p>';
   return `<h4 class="h4">Karşılama notuna göre ilk atak</h4>${k1Matrix(L)}${k1Bars(L)}<h4 class="h4" style="margin-top:16px">Oyuncunun kendi karşılamasından sonra atağı</h4>${k1Players(T,rs,L)}<p class="hint">${K1HINT}</p>`;
 }
+/* ---------- automatic summary ---------- */
+const SFX={0:["ı","da"],1:["i","de"],2:["si","de"],3:["ü","te"],4:["ü","te"],5:["i","te"],6:["sı","da"],7:["si","de"],8:["i","de"],9:["u","da"],10:["u","da"],20:["si","de"],30:["u","da"],40:["ı","ta"],50:["si","de"],60:["ı","ta"],70:["i","te"],80:["i","de"],90:["ı","da"],100:["ü","de"]};
+const sfx=(n,k)=>{const u=n%10,t=n%100-u,w=n===0?0:u?u:t?t:100;return n+"'"+SFX[w][k]};
+function matchSummary(rs){
+  const A=tm('A').name,B=tm('B').name,us=[],op=[],note=[];
+  const nm=(T,no)=>`#${no}${nmOf(T,no)?' '+nmOf(T,no):''}`;
+  if(!rs.length)return {us,op,note};
+  // errors
+  const tA=tagStats('A',rs),tB=tagStats('B',rs),seA=rs.filter(r=>r.w==='B'&&r.tag==='srvh').length;
+  if(tA.given+tB.given>=4)us.push(`<b>Hatalar:</b> ${esc(A)} rakibe hatayla ${tA.given} sayı verdi${seA?` (${seA} servis hatası)`:''}, ${esc(B)} ${tB.given} verdi${Math.abs(tA.given-tB.given)>=3?` — fark ${Math.abs(tA.given-tB.given)} sayı`:''}.`);
+  // side-out and weakest rotation
+  const ro=rotStats('A',rs).filter(o=>o.w+o.l>=4),rw=ro.reduce((a,o)=>a+o.rw,0),rn=ro.reduce((a,o)=>a+o.rn,0);
+  const roB=rotStats('B',rs),rwB=roB.reduce((a,o)=>a+o.rw,0),rnB=roB.reduce((a,o)=>a+o.rn,0);
+  if(rn>=8)us.push(`<b>Servis karşılarken sayı alma:</b> %${pct(rw,rn)} (${rn} serviste ${rw})${rnB>=8?`, rakip %${pct(rwB,rnB)}`:''}.`);
+  if(ro.length>=3){const w=ro.reduce((a,o)=>(o.w-o.l)<(a.w-a.l)?o:a),d=w.w-w.l;if(d<0)us.push(`<b>En zayıf rotasyon ${w.k}:</b> ${w.w}-${w.l}${w.rn?`; servis karşılarken ${w.rn} serviste ${w.rw} sayı (%${pct(w.rw,w.rn)})`:''}.`)}
+  // reception
+  const rc=rcStats('A',rs);
+  if(rc.tot.n>=8){
+    const best=rc.rows.filter(o=>o.no!=='?'&&o.n>=8).sort((a,b)=>b.pos-a.pos)[0];
+    us.push(`<b>Karşılama:</b> ${rc.tot.n} karşılamada %${rc.tot.pos} pozitif, ${rc.tot['=']||0} ace yenildi${best?`; en iyi ${esc(nm('A',best.no))} (${sfx(best.n,1)} %${best.pos})`:''}.`);
+    const L=rcRecs('A',rs).filter(x=>x.z!=null),G=[['arka (5-6-1)',[5,6,1]],['orta şerit (7-8-9)',[7,8,9]],['ön (4-3-2)',[4,3,2]]].map(([n,zs])=>{const q=L.filter(x=>zs.includes(x.z));return {n,c:q.length,ace:q.filter(x=>x.g==='=').length,pos:rzAgg(q).pos}}).filter(o=>o.c>=3);
+    const bad=G.filter(o=>o.ace>=2).sort((a,b)=>b.ace/b.c-a.ace/a.c)[0];
+    if(bad)us.push(`<b>Zor bölge:</b> ${bad.n} bölgelere gelen ${bad.c} servisin ${sfx(bad.ace,0)} ace oldu.`);
+  }
+  // attack
+  const at=attStats('A',rs).rows.filter(o=>o.no!=='?'&&o.att>=8);
+  if(at.length){const e=[...at].sort((a,b)=>b.eff-a.eff)[0],mx=[...at].sort((a,b)=>b.att-a.att)[0];if(e.eff>0)us.push(`<b>En verimli hücumcu:</b> ${esc(nm('A',e.no))}, ${e.att} denemede ${e.k} sayı (verim ${pctS(e.eff)})${mx.no!==e.no&&mx.att-e.att>=5?`; en çok top ${esc(nm('A',mx.no))} aldı (${mx.att})`:''}.`)}
+  const K=k1Recs('A',rs),k1=K.map(k1A).filter(Boolean);
+  const pp=K.filter(x=>x.g==='#').map(k1A).filter(Boolean);if(pp.length>=4){const x=attAgg(pp);us.push(`<b>++ karşılamadan sonra:</b> ${x.n} atakta ${x.k} sayı, verim ${pctS(x.eff)}.`)}
+  if(k1.length>=10){const m=k1.filter(a=>k1Z(a)==='3').length;us.push(`<b>Orta kullanımı:</b> karşılamadan sonraki ${k1.length} atağın ${sfx(m,0)} ortadan (%${pct(m,k1.length)}).`)}
+  // serve
+  const sv=srvStats('A',rs).filter(o=>o.no!=='?');
+  if(sv.length&&sv[0].n>=5){const b=sv[0],ac=[...sv].sort((a,c)=>c.as-a.as)[0];us.push(`<b>Servis:</b> ${esc(nm('A',b.no))} ${b.n} serviste ${b.w} sayı${ac.as>=2&&ac.no!==b.no?`; en çok ace ${esc(nm('A',ac.no))} (${ac.as})`:b.as?`, ${b.as} ace`:''}.`)}
+  // opponent
+  const rcB=rcStats('B',rs).rows.filter(o=>o.no!=='?'&&o.n>=6&&(o['=']||0)>=3).sort((a,b)=>(b['=']||0)-(a['=']||0))[0];
+  if(rcB)op.push(`<b>Servis hedefi ${esc(nm('B',rcB.no))}:</b> ${rcB.n} karşılamada ${rcB['=']} ace yedi, pozitif %${rcB.pos}.`);
+  const LB=rcRecs('B',rs).filter(x=>x.z===5||x.z===1);if(LB.length>=2){const a=LB.filter(x=>x.g==='=').length;if(a>=2)op.push(`<b>Arka köşeler:</b> rakibin 5 ve 1 bölgelerine giden ${LB.length} servisin ${sfx(a,0)} ace oldu.`)}
+  const atB=attStats('B',rs).rows.filter(o=>o.no!=='?'&&o.att>=6).sort((a,b)=>b.k-a.k)[0];
+  if(atB)op.push(`<b>Ana hücumcu ${esc(nm('B',atB.no))}:</b> ${atB.att} denemede ${atB.k} sayı (%${atB.kp}).`);
+  const pz=acts(rs,a=>a.k==='att'&&a.T==='B'&&a.ty!=='avantaj'&&(a.va||a.vsug)==='pasor').map(o=>o.a);
+  if(pz.length>=4){const x=attAgg(pz);if(x.kp>=40)op.push(`<b>Pasörün 2. teması:</b> ${x.n} denemede ${x.k} sayı.`)}
+  const svB=srvStats('B',rs).filter(o=>o.no!=='?'&&o.best>=5).sort((a,b)=>b.best-a.best)[0];
+  if(svB)op.push(`<b>Tehlikeli servisçi ${esc(nm('B',svB.no))}:</b> ${svB.n} serviste ${svB.w} sayı, ${svB.best} sayılık seri.`);
+  // data notes
+  const ut=tA.none+tB.none,tot=rs.length;if(tot>=20&&ut/tot>=0.1)note.push(`${ut} sayının türü girilmedi (${esc(A)} ${tA.none}, ${esc(B)} ${tB.none}); hücum sayıları olduğundan düşük görünebilir.`);
+  return {us,op,note};
+}
+function summaryHTML(rs,inApp){
+  const x=matchSummary(rs);
+  if(!x.us.length&&!x.op.length)return inApp?'<p class="empty">Özet için biraz daha veri gerekiyor.</p>':'';
+  return `<div class="sumg">${x.us.length?`<div><h4 class="h4">${esc(tm('A').name)}</h4><ul class="sum">${x.us.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}${x.op.length?`<div><h4 class="h4">${esc(tm('B').name)} hakkında</h4><ul class="sum">${x.op.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}</div>${x.note.length?`<p class="hint">Not: ${x.note.join(' ')}</p>`:''}`;
+}
+/* ---------- Data Volley style match sheet ---------- */
+const dvNum=(n,d)=>(n/d).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function dvSets(rs){return [...new Set(rs.map(r=>r.set))].sort((a,b)=>a-b)}
+function dvSetTable(rs){
+  const sets=dvSets(rs);if(!sets.length)return '';
+  let tot=0,hasT=false;
+  const rows=sets.map(n=>{
+    const q=rs.filter(r=>r.set===n),last=q.at(-1),pt=[8,16,21].map(p=>{const r=q.find(x=>Math.max(x.A,x.B)>=p);return r?`${r.A}-${r.B}`:''});
+    const ts=q.map(r=>r.t).filter(Boolean);let dur='';
+    if(ts.length>=2){const d=ts.at(-1)-ts[0],m=Math.round((d+d/(ts.length-1))/60000);tot+=m;hasT=true;dur=m<1?'<1 dk':`${m} dk`}
+    const fin=st.sets[n-1],sc=fin?`${fin.A}-${fin.B}`:`${last.A}-${last.B}`;
+    return `<tr><td><b>${n}</b></td><td class="num">${dur||'·'}</td>${pt.map(x=>`<td class="num">${x||'·'}</td>`).join('')}<td class="num"><b>${sc}</b>${fin?'':' <small style="display:inline">sürüyor</small>'}</td></tr>`;
+  }).join('');
+  const pA=rs.filter(r=>r.w==='A').length,pB=rs.filter(r=>r.w==='B').length;
+  return `<table class="st dvs"><thead><tr><th>Set</th><th class="num">Süre</th><th class="num">8</th><th class="num">16</th><th class="num">21</th><th class="num">Skor</th></tr></thead><tbody>${rows}<tr class="tot"><td><b>Toplam</b></td><td class="num">${hasT?(tot<1?'<1 dk':tot+' dk'):'·'}</td><td></td><td></td><td></td><td class="num"><b>${pA}-${pB}</b></td></tr></tbody></table>`;
+}
+function dvPlayers(T,rs){
+  const sets=dvSets(rs),P=new Map(),g=no=>{if(!P.has(no))P.set(no,{no,start:{},played:new Set()});return P.get(no)};
+  sets.forEach(n=>{const q=rs.filter(r=>r.set===n);const f=q[0];if(f&&f.on&&f.on[T])f.on[T].forEach((no,i)=>{g(no).start[n]=ZORD[i]});q.forEach(r=>(r.on&&r.on[T]||[]).forEach(no=>g(no).played.add(n)))});
+  const pl=new Map(plStats(T,rs).map(o=>[o.no,o])),rc=new Map(rcStats(T,rs).rows.map(o=>[o.no,o])),at=new Map(attStats(T,rs).rows.map(o=>[o.no,o]));
+  [...pl.keys(),...rc.keys(),...at.keys()].filter(no=>no&&no!=='?').forEach(no=>g(no));
+  const bp=no=>rs.filter(r=>r.srv===T&&r.w===T&&r.by===no&&(r.tag==='as'||r.tag==='hucum'||r.tag==='blok')).length;
+  const rows=[...P.values()].sort((a,b)=>(+a.no)-(+b.no)).map(o=>{
+    const x=pl.get(o.no)||{pts:0,sv:0,se:0,e:0,a:0,b:0,k:0},r=rc.get(o.no)||{n:0},a=at.get(o.no)||{att:0,e:0,b:0,k:0,kp:0},re=r['=']||0;
+    return {...o,pts:x.pts,bp:bp(o.no),wl:x.pts-x.se-x.e-a.b-re,sv:x.sv,se:x.se,ace:x.a,rn:r.n,re,rpos:r.pos,rexc:r.perf,an:a.att,ae:a.e,ab:a.b,ak:a.k,akp:a.kp,bk:x.b};
+  });
+  return {sets,rows};
+}
+function dvTeamTable(T,rs){
+  const {sets,rows}=dvPlayers(T,rs);if(!rows.length)return '<p class="empty">Henüz veri yok.</p>';
+  const d=v=>v?v:'·',sg=v=>v>0?`<span class="pos">+${v}</span>`:v<0?`<span class="neg">−${-v}</span>`:'·',pc=(v,n)=>n?`%${v}`:'·';
+  const box=(o,n)=>o.start[n]?`<span class="zb">${o.start[n]}</span>`:o.played.has(n)?'<span class="zb s"></span>':'';
+  const S=k=>rows.reduce((a,o)=>a+(o[k]||0),0),rt=rcStats(T,rs).tot,att=attStats(T,rs).tot;
+  const body=rows.map(o=>`<tr><td class="num">${esc(o.no)}${isLib(T,o.no)||((pl(T,o.no)||{}).r==='L')?' <small style="display:inline">L</small>':''}</td><td>${esc(nmOf(T,o.no)||'')}</td>${sets.map(n=>`<td class="zc">${box(o,n)}</td>`).join('')}<td class="num"><b>${d(o.pts)}</b></td><td class="num">${d(o.bp)}</td><td class="num">${sg(o.wl)}</td><td class="num">${d(o.sv)}</td><td class="num">${d(o.se)}</td><td class="num">${d(o.ace)}</td><td class="num">${d(o.rn)}</td><td class="num">${d(o.re)}</td><td class="num">${pc(o.rpos,o.rn)}</td><td class="num">${o.rn?`(%${o.rexc})`:'·'}</td><td class="num">${d(o.an)}</td><td class="num">${d(o.ae)}</td><td class="num">${d(o.ab)}</td><td class="num">${d(o.ak)}</td><td class="num">${pc(o.akp,o.an)}</td><td class="num">${d(o.bk)}</td></tr>`).join('');
+  const tot=`<tr class="tot"><td></td><td><b>Takım</b></td>${sets.map(()=>'<td></td>').join('')}<td class="num"><b>${S('pts')}</b></td><td class="num">${S('bp')}</td><td class="num">${sg(S('wl'))}</td><td class="num">${S('sv')}</td><td class="num">${S('se')}</td><td class="num">${S('ace')}</td><td class="num">${rt.n}</td><td class="num">${rt['=']||0}</td><td class="num">${pc(rt.pos,rt.n)}</td><td class="num">${rt.n?`(%${rt.perf})`:'·'}</td><td class="num">${att.att}</td><td class="num">${att.e}</td><td class="num">${att.b}</td><td class="num">${att.k}</td><td class="num">${pc(att.kp,att.att)}</td><td class="num">${S('bk')}</td></tr>`;
+  const per=sets.map(n=>{const q=rs.filter(r=>r.set===n),w=q.filter(r=>r.w===T),c=t=>w.filter(r=>r.tag===t).length,oe=w.filter(r=>r.tag==='srvh'||r.tag==='hata').length,sv=q.filter(r=>r.srv===T),se=sv.filter(r=>r.w!==T&&r.tag==='srvh').length,rr=rcStats(T,q).tot,aa=attStats(T,q).tot;
+    return `<tr class="dvset"><td></td><td><b>${n}. set</b> <small style="display:inline">kazanılan: servis ${c('as')} · hücum ${c('hucum')} · blok ${c('blok')} · rakip hatası ${oe}</small></td>${sets.map(()=>'<td></td>').join('')}<td class="num"><b>${w.length}</b></td><td></td><td></td><td class="num">${sv.length}</td><td class="num">${se}</td><td class="num">${c('as')}</td><td class="num">${rr.n}</td><td class="num">${rr['=']||0}</td><td class="num">${pc(rr.pos,rr.n)}</td><td class="num">${rr.n?`(%${rr.perf})`:'·'}</td><td class="num">${aa.att}</td><td class="num">${aa.e}</td><td class="num">${aa.b}</td><td class="num">${aa.k}</td><td class="num">${pc(aa.kp,aa.att)}</td><td class="num">${c('blok')}</td></tr>`}).join('');
+  return `<div class="scroll"><table class="st dvt"><thead><tr class="gh"><th colspan="2"></th><th colspan="${sets.length}" class="c">Set</th><th colspan="3" class="c">Sayı</th><th colspan="3" class="c">Servis</th><th colspan="4" class="c">Karşılama</th><th colspan="5" class="c">Hücum</th><th class="c">Blok</th></tr><tr><th class="num">No</th><th>Oyuncu</th>${sets.map(n=>`<th class="c">${n}</th>`).join('')}<th class="num">Top</th><th class="num" title="Kendi servisimizdeyken alınan sayı">BP</th><th class="num" title="Sayı − hata">+/−</th><th class="num">Top</th><th class="num">Hata</th><th class="num">Ace</th><th class="num">Top</th><th class="num">Hata</th><th class="num">Poz%</th><th class="num">(++%)</th><th class="num">Top</th><th class="num">Hata</th><th class="num">Blok</th><th class="num">Sayı</th><th class="num">Sayı%</th><th class="num">Sayı</th></tr></thead><tbody>${body}${tot}${sets.length>1?per:''}</tbody></table></div>`;
+}
+function dvEff(T,rs){
+  const O=other(T),rec=rs.filter(r=>r.srv===O&&!(r.w===T&&r.tag==='srvh')),so=rec.filter(r=>r.w===T&&r.tag!=='hata').length;
+  const sv=rs.filter(r=>r.srv===T),bp=sv.filter(r=>r.w===T&&r.tag!=='hata').length;
+  const K=k1Recs(T,rs),k1=K.map(k1A).filter(Boolean),ps=K.filter(x=>x.g==='#'||x.g==='+').map(k1A).filter(Boolean),ng=K.filter(x=>x.g==='!'||x.g==='-').map(k1A).filter(Boolean);
+  const allA=acts(rs,a=>a.k==='att'&&a.T===T&&a.ty!=='avantaj').map(o=>o.a),tr=allA.filter(a=>!k1.includes(a));
+  const rot=rotStats(T,rs).filter(o=>/^P/.test(o.k));
+  return {rec:rec.length,so,sv:sv.length,bp,ps:attAgg(ps),ng:attAgg(ng),tr:attAgg(tr),rot};
+}
+function dvBottom(rs){
+  const A=tm('A').name,B=tm('B').name,a=dvEff('A',rs),b=dvEff('B',rs),r=(n,d)=>d?dvNum(n,d):'·';
+  const eff=`<table class="st dve"><thead><tr><th></th><th class="num">${esc(short(A))}</th><th class="num">${esc(short(B))}</th></tr></thead><tbody>
+  <tr><td>Karşılama</td><td class="num">${a.rec}</td><td class="num">${b.rec}</td></tr>
+  <tr><td>Karşılamada alınan sayı <small style="display:inline">(side-out)</small></td><td class="num">${a.so}</td><td class="num">${b.so}</td></tr>
+  <tr class="tot"><td><b>Kaç karşılamada 1 sayı</b></td><td class="num"><b>${r(a.rec,a.so)}</b></td><td class="num"><b>${r(b.rec,b.so)}</b></td></tr>
+  <tr><td>Servis</td><td class="num">${a.sv}</td><td class="num">${b.sv}</td></tr>
+  <tr><td>Serviste alınan sayı <small style="display:inline">(break)</small></td><td class="num">${a.bp}</td><td class="num">${b.bp}</td></tr>
+  <tr class="tot"><td><b>Kaç serviste 1 break</b></td><td class="num"><b>${r(a.sv,a.bp)}</b></td><td class="num"><b>${r(b.sv,b.bp)}</b></td></tr></tbody></table>`;
+  const cell=x=>x.n?`<td class="num">${x.n}</td><td class="num"><b>%${x.kp}</b></td><td class="num">${x.b}</td><td class="num">${x.e}</td>`:'<td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td>';
+  const kill=`<table class="st dvk"><thead><tr class="gh"><th></th><th colspan="4" class="c">${esc(short(A))}</th><th colspan="4" class="c">${esc(short(B))}</th></tr><tr><th></th><th class="num">Top</th><th class="num">Sayı%</th><th class="num">Blok</th><th class="num">Hata</th><th class="num">Top</th><th class="num">Sayı%</th><th class="num">Blok</th><th class="num">Hata</th></tr></thead><tbody>
+  <tr><td>İlk atak, pozitif karşılamadan <small style="display:inline">(++, +)</small></td>${cell(a.ps)}${cell(b.ps)}</tr>
+  <tr><td>İlk atak, negatif karşılamadan <small style="display:inline">(!, −)</small></td>${cell(a.ng)}${cell(b.ng)}</tr>
+  <tr><td>Defanstan atak <small style="display:inline">(kontra)</small></td>${cell(a.tr)}${cell(b.tr)}</tr></tbody></table>`;
+  const ks=['P1','P6','P5','P4','P3','P2'],rv=(o,k)=>{const x=o.rot.find(y=>y.k===k);if(!x)return '·';const d=x.w-x.l;return d>0?`<span class="pos">+${d}</span>`:d<0?`<span class="neg">−${-d}</span>`:'0'};
+  const rot=`<table class="st dvr"><thead><tr><th>Pasör bölgesi</th>${ks.map(k=>`<th class="num">${k}</th>`).join('')}</tr></thead><tbody>${[['A',a],['B',b]].map(([T,o])=>`<tr><td>${esc(short(tm(T).name))}</td>${ks.map(k=>`<td class="num">${rv(o,k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<div class="dvb"><div><h4 class="h4">Karşılama ve servis verimi</h4>${eff}</div><div><h4 class="h4">Karşılamada sayı: ilk atak ve kontra atak</h4>${kill}<h4 class="h4">Rotasyonlara göre sayı farkı</h4>${rot}</div></div>`;
+}
+function dvSheet(rs){
+  if(!rs.length)return '<p class="empty">Henüz sayı yok.</p>';
+  return `<div class="dv">${dvSetTable(rs)}${['A','B'].map(T=>`<h4 class="h4 dvh">${esc(tm(T).name)}</h4>${dvTeamTable(T,rs)}`).join('')}${dvBottom(rs)}<p class="hint">Set kutusu: oyuncunun seti başladığı bölge, boş kutu: sonradan girdi. BP: kendi servisimizdeyken alınan sayı. +/−: sayı − (servis hatası + hata + bloğa takılan atak + ace yenen karşılama). Poz%: ++ ve + karşılama, (++%): mükemmel karşılama. Side-out ve break sayılarına rakip hatasından gelen sayılar katılmaz. Süre, sayı saatlerinden hesaplanır (1.9 sürümünden sonra tutulan maçlarda).</p></div>`;
+}
 function renderStats(){
   const s=statSel===null||statSel>st.setNo?st.setNo:statSel,rs=st.rallies.filter(r=>s==='all'||r.set===s);
   const sets=[];for(let i=1;i<=st.setNo;i++)sets.push(i);
@@ -1489,6 +1634,8 @@ function renderStats(){
   const rc=T=>card(`Karşılama · ${esc(tm(T).name)}`,rcTable(T,rs)+`<p class="hint">${RCHINT}</p>`,1);
   const rzc=T=>T==='B'&&!rcRecs('B',rs).length?'':card(`Karşılama bölgeleri · ${esc(tm(T).name)}`,rzBody(T,rs),1,'oyuncu hangi bölgeden, nasıl karşıladı');
   const k1c=T=>T==='B'&&!k1Recs('B',rs).length?'':card(`Karşılamadan atağa · ${esc(tm(T).name)}`,k1Body(T,rs),1,'karşılama notuna göre ilk atak');
+  const dvc=rs.length?card('Maç tablosu',dvSheet(rs),1,'Data Volley düzeninde'):'';
+  const sumc=rs.length?card(s==='all'?'Maçın özeti':`${s}. setin özeti`,summaryHTML(rs,1),1,'kendiliğinden çıkarılır'):'';
   const att=T=>card(`Hücum · ${esc(tm(T).name)}`,attTable(T,rs)+`<p class="hint">${ATHINT}</p>`,1);
   const map=T=>card(`Çizgi haritası · ${esc(tm(T).name)}`,mapSVG(T,rs)+mapLegend());
   const smap=T=>card(`Servis yönü · ${esc(tm(T).name)}`,serveMapSVG(T,rs)+SRVLEG());
@@ -1500,7 +1647,7 @@ function renderStats(){
   const srv=T=>card(`Servisçiler · ${esc(tm(T).name)}`,srvTable(T,rs)+'<p class="hint">Sayı: kendi servisindeyken takımın aldığı sayı. Seri: bir servis sırasında üst üste alınan en çok sayı.</p>');
   const subs=card('Değişiklikler ve molalar',`<div class="figs">${(s==='all'?sets:[s]).map(subsHTML).join('')}</div>`,1);
   const rep=`<div class="card wide"><details id="repdet"><summary>Rapor metni (maçın tamamı)</summary><textarea id="reptxt" readonly aria-label="Rapor metni"></textarea></details></div>`;
-  $('#stats').innerHTML=sel+`<div class="sgrid">${flow}${pl('A')}${pl('B')}${rc('A')}${rc('B')}${rzc('A')}${rzc('B')}${k1c('A')}${k1c('B')}${att('A')}${att('B')}${play('A')}${play('B')}${smap('A')}${smap('B')}${map('A')}${map('B')}${dig('A')}${dig('B')}${tags}${rot('A')}${rot('B')}${srv('A')}${srv('B')}${subs}${rcset}${rep}</div>`;
+  $('#stats').innerHTML=sel+`<div class="sgrid">${sumc}${dvc}${flow}${pl('A')}${pl('B')}${rc('A')}${rc('B')}${rzc('A')}${rzc('B')}${k1c('A')}${k1c('B')}${att('A')}${att('B')}${play('A')}${play('B')}${smap('A')}${smap('B')}${map('A')}${map('B')}${dig('A')}${dig('B')}${tags}${rot('A')}${rot('B')}${srv('A')}${srv('B')}${subs}${rcset}${rep}</div>`;
   $('#reptxt').value=reportText();
   drawFigs();
 }
@@ -1511,6 +1658,7 @@ function reportText(){
   const out=[],all=st.rallies,nm=T=>tm(T).name;
   out.push(`${nm('A')} – ${nm('B')}`);
   out.push(`Setler: ${st.won.A}-${st.won.B}${st.sets.length?' ('+st.sets.map(x=>x.A+'-'+x.B).join(', ')+')':''}${!st.over&&!st.done?` · ${st.setNo}. set sürüyor: ${st.score.A}-${st.score.B}`:''}`);
+  {const sx=matchSummary(all),strip=t=>t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');if(sx.us.length||sx.op.length)out.push('','== Özet ==',...sx.us.map(strip),...sx.op.map(t=>'Rakip · '+strip(t)))}
   for(const T of ['A','B']){
     const x=tagStats(T,all);
     out.push('',`== ${nm(T)} ==`);
@@ -1551,16 +1699,24 @@ table{width:100%;border-collapse:collapse;margin:2px 0 8px;font-size:12px}th{fon
 svg{max-width:100%;height:auto;display:block}svg text{font:11px sans-serif;fill:#555}svg .fl{font-weight:700;fill:#111}
 .btn{position:fixed;right:16px;top:16px;font:600 15px sans-serif;padding:11px 16px;border-radius:9px;border:0;background:#e9773e;color:#1a0d05;cursor:pointer}
 .scroll{overflow-x:auto}
+.sumg{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}.sum{margin:4px 0 6px;padding-left:18px}.sum li{margin:3px 0}
 .k1lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:#555;margin:2px 0 6px}.k1lg span{display:inline-flex;align-items:center;gap:5px}.k1lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .k1b{display:grid;grid-template-columns:8em 1fr;gap:8px;align-items:center;margin:4px 0;font-size:12px}.k1bar{display:flex;height:20px;border-radius:5px;overflow:hidden;background:#eef1f5}.k1bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden}
 .k1lg i,.k1bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 th small{display:block;font-weight:500}
 .rzg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}.rzg .sec{page-break-inside:avoid}
 svg,circle,rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dv table{font-size:10.5px;margin:2px 0 6px}.dv th,.dv td{padding:2px 3px}.dv .gh th{border-bottom:1px solid #bbb;text-align:center;color:#111}.dv th.c,.dv td.zc{text-align:center}
+.zb{display:inline-block;min-width:14px;height:14px;line-height:12px;border:1px solid #111;font-size:9.5px;font-weight:700;text-align:center}.zb.s{border-color:#888}
+.dv tr.dvset td{background:#fafbfc;color:#333;border-bottom:1px solid #eee}.dv tr.dvset small{color:#666}
+.dvs{width:auto;min-width:340px}.dvb{display:grid;grid-template-columns:1fr 1.35fr;gap:16px;margin-top:6px}.dvh{margin-top:10px}
+.pb{page-break-after:always}
 @media print{.btn{display:none}body{padding:0}}
 @media(max-width:640px){.two{grid-template-columns:1fr}}
 </style></head><body><button class="btn" onclick="window.print()">Yazdır / PDF kaydet</button>
 <p class="meta" style="font-weight:700;color:#ff6a14;letter-spacing:.01em">AO Volley · ${st.midi?'Midi maç raporu':'Maç raporu'}</p><h1>${esc(A)} – ${esc(B)}</h1><p class="meta">${esc(date)}</p><p class="res">${esc(res)}</p>
+<h2>Maç tablosu</h2>${dvSheet(all)}
+<div class="pb"></div>${(()=>{const h=summaryHTML(all);return h?`<h2>Maçın özeti</h2>${h}`:''})()}
 <h2>Oyuncu istatistikleri</h2>${['A','B'].map(T=>`<h3>${esc(tm(T).name)}</h3>${plTable(T,all)}`).join('')}
 <p class="hint">Sayı = hücum + blok + ace. Hata = oyuncuya işaretlenen rakip hatası. +/− = sayı − servis hatası − hata.</p>
 <h2>Karşılama</h2>${['A','B'].map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3>${rcTable(T,all)}</div>`).join('')}<p class="hint">${RCHINT}</p>
@@ -1808,6 +1964,10 @@ document.addEventListener('click',e=>{
   if(d.lrc!==undefined){change(()=>{st.live.rc=d.lrc});return}
   if(d.lrg!==undefined){if(d.lrg==='='){st.live.rg='=';point(st.serve,{tag:'as',by:tm(st.serve).lineup[1]||''});return}change(()=>{st.live.rg=d.lrg});return}
   if(d.lse){point(other(st.serve),{tag:'srvh',by:tm(st.serve).lineup[1]||''});return}
+  if(d.subq){const q=subQ;subQ=null;if(!q)return;const t=tm(q.T);
+    if(d.subq==='sub'){if(!pl(q.T,q.no))t.roster.push({no:q.no,nm:'',r:''});if(doSub(q.T,q.prev,q.no)){if(luSel&&luSel.T===q.T&&luSel.z===q.z)luNext();if(!flashing())flash(`${t.name}: #${q.prev} → #${q.no} değişiklik (${t.subs}/6).`)}}
+    else if(d.subq==='fix'){setZone(q.T,q.z,q.no,1);if(String(t.lineup[q.z]||'')===q.no&&luSel&&luSel.T===q.T&&luSel.z===q.z)luNext()}
+    renderTeam(q.T);renderPick(q.T);return}
   if(d.pvall){vaAll=popI;renderPop();return}
   if(d.gap){const lv=st.live;if(!lv.acts.length||lv.gap!=null)return;pushSnap(snap());lv.gap=lv.acts.length;lv.atk=null;popI=-1;renderBoard();renderAlerts();renderPop();save();flash('Ara toplar atlandı. Şimdi rallinin son atağını çiz ya da sayıyı alanı seçip bitir.');return}
   if(d.lskip){st.live.rskip=true;save();renderAlerts();return}
