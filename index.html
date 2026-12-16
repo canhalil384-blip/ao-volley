@@ -300,6 +300,8 @@ tr.on td.n input{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc);fon
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .tr{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
 .tr.tr2{grid-template-columns:minmax(0,10em) minmax(0,1fr) 6.5em}
+.tr.tre{grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 2.2em}
+.al.ety .tg small{opacity:.7}
 .tr i{display:block;height:10px;border-radius:5px;min-width:2px}
 .tr b{text-align:right;font-variant-numeric:tabular-nums}
 .empty{color:var(--mute);margin:0}
@@ -321,6 +323,17 @@ tr.on td.n input{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc);fon
 .arc .nm small{color:var(--mute)}
 .arc button{min-height:40px}
 .arc .del{border-color:var(--bad);color:var(--bad)}
+.syf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.syf label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.syf input,#sycode,#sylinktxt{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--ink);padding:0 12px;width:100%}
+#sycode{flex:1 1 240px;width:auto}
+#sylinktxt{min-height:74px;padding:8px 12px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical;word-break:break-all}
+.syd{margin-top:10px}.syd summary{cursor:pointer;font-weight:600;color:var(--mute);min-height:36px;display:flex;align-items:center}.syd ol{margin:6px 0 0;padding-left:22px;font-size:14px;line-height:1.5}.syd ol li{margin:5px 0}.syd .bar{margin-top:8px}
+.systat{display:flex;align-items:center;gap:8px;font-weight:600;margin:2px 0 8px}.systat i{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}.systat.ok i{background:var(--ok)}.systat.bad{color:var(--bad)}.systat.bad i{background:var(--bad)}.systat.run i{background:var(--acc);animation:sypulse 1s ease-in-out infinite}
+@keyframes sypulse{50%{opacity:.25}}
+#sync .del{border-color:var(--bad);color:var(--bad)}
+.sylink{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+@media(max-width:760px){.syf{grid-template-columns:minmax(0,1fr)}}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#f2f5f9;color:#0b0f15;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);z-index:8;box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
 .toast.on{opacity:1}
 @media(max-width:760px){.teams,.sgrid,.two,.kgrid{grid-template-columns:minmax(0,1fr)}.tr{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.2em}.ctx{display:none}.abact .ib span{display:none}}
@@ -405,9 +418,10 @@ body::before{content:"";position:fixed;z-index:7;top:0;left:0;right:0;height:env
     <section class="card"><h3>Bu maç <small id="kcur"></small></h3><p class="hint" style="margin-top:0">Maç her sayıda bu cihaza kendiliğinden kaydedilir. Tarayıcı verileri silinebileceği için önemli maçların yedek dosyasını indir; iPad'de Dosyalar'a ya da iCloud Drive'a kaydet.</p><div class="bar" style="margin-top:10px"><button class="dlb" data-bk="1">Yedek dosyası indir</button><button data-arcsave="1">Arşive kaydet</button><button id="newMatch">Yeni maç başlat</button></div></section>
     <section class="card"><h3>Yedekten yükle</h3><p class="hint" style="margin-top:0">Daha önce indirdiğin yedek dosyasını seç: tek maç ya da "tüm kayıtlar" dosyası olabilir. Açık olan maç önce arşive kaydedilir, kaybolmaz.</p><div class="bar" style="margin-top:10px"><label class="filebtn"><input type="file" id="bkfile" accept=".json,application/json">Yedek dosyası seç</label></div>
       <details id="bkdet"><summary>Yedek metni (kopyala / yapıştır)</summary><textarea id="bktxt" spellcheck="false" aria-label="Yedek metni"></textarea><div class="bar"><button data-bkcopy="1">Metni kopyala</button><button data-bkload="1">Metinden yükle</button></div></details></section>
-    <section class="card wide"><h3>Maç arşivi <small>bu cihazda, en fazla 20 maç</small></h3><div class="bar" style="margin-bottom:12px"><button class="dlb" data-bkall="1">Tüm kayıtları tek dosyada indir</button><span class="hint" style="margin:0">Açık maç ve arşivdeki bütün maçlar. Başka cihaza ya da uygulamaya taşımak için.</span></div><ul class="arc" id="arc"></ul></section>
+    <section class="card wide" id="sync"></section>
+    <section class="card wide"><h3>Maç arşivi <small id="arcsub">bu cihazda, en fazla 20 maç</small></h3><div class="bar" style="margin-bottom:12px"><button class="dlb" data-bkall="1">Tüm kayıtları tek dosyada indir</button><span class="hint" style="margin:0">Açık maç ve arşivdeki bütün maçlar. Başka cihaza ya da uygulamaya taşımak için.</span></div><ul class="arc" id="arc"></ul></section>
   </div>
-  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">2.0</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
+  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">2.1</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
 </div>
 </main>
 
@@ -472,6 +486,10 @@ const ZORD=[4,3,2,5,6,1];
 const onList=T=>ZORD.map(z=>tm(T).lineup[z]).filter(Boolean);
 const first=n=>String(n||'').split(' ')[0].slice(0,9);
 const TAGN=Object.fromEntries(TAGS);
+const ETY=[['atk','Hücum hatası','Out, file ya da anten'],['pas','Pas hatası','Pas ya da üçüncü temas hatası'],['poz','Pozisyon hatası','Rotasyon / dizilim hatası; takım hatası, oyuncu sorulmaz',1],['cz','Çizgiye basma','Orta çizgiyi geçme'],['fil','Fileye değme',''],['tut','Top tutma','Taşıma'],['cv','Çift vuruş',''],['d4','4 vuruş','Takım hatası, oyuncu sorulmaz',1],['arh','Arka hat ihlali','Arka oyuncu ön bölgeden atak, libero ihlali'],['diger','Diğer','']];
+const SVE=[['out','Out'],['file','File'],['ayak','Çizgiye basma'],['sure','8 saniye']];
+const ETN=Object.fromEntries(ETY.map(x=>[x[0],x[1]])),SVEN=Object.fromEntries(SVE);
+const ERRL=[...SVE.map(([k,n])=>['s:'+k,'Servis · '+n.toLocaleLowerCase('tr')]),['s:','Servis hatası'],...ETY.map(([k,n])=>[k,n]),['','Türü girilmemiş']];
 const RG=[['#','++','Duble plus','Pasöre tam gelir, tüm hücumlar açık'],['+','+','Pozitif','Pasör birkaç adımla çoğu hücumu kurar'],['!','!','Orta','Pasör koşar, çabuk hücum yok'],['-','−','Negatif','Sadece yüksek top; saha dışı da dahil'],['/','/','Slash','Top direkt rakibe geçer (overpass)'],['=','=','Hata','Karşılama hatası, ace']];
 const rgSym=k=>(RG.find(x=>x[0]===k)||['','?'])[1];
 const rgName=k=>(st.rgN&&st.rgN[k])||(RG.find(x=>x[0]===k)||['','','?'])[2];
@@ -502,9 +520,9 @@ let ntQ=[];function notify(m){if(!m)return;if(!ntQ.length)setTimeout(()=>{const 
 function store(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY)||'null');localStorage.setItem(KEY,JSON.stringify(v));return true}catch(_){return null}}
 const snap=()=>JSON.stringify(st);
 function pushSnap(s){hist.push(s);if(hist.length>120)hist.shift()}
-function save(){store(st)}
-function change(fn){pushSnap(snap());fn();renderAll();save()}
-function undo(){const s=hist.pop();if(!s)return;st=normalize(JSON.parse(s));renderAll();renderRoster('A');renderRoster('B');save()}
+function save(){store(st);sySoon()}
+function change(fn){pushSnap(snap());fn();st.u=Date.now();renderAll();save()}
+function undo(){const s=hist.pop();if(!s)return;st=normalize(JSON.parse(s));st.u=Date.now();renderAll();renderRoster('A');renderRoster('B');save()}
 function normalize(o){o.rallies=o.rallies||[];if(!o.stk)o.stk={A:false,B:false};o.midi=!!o.midi;o.srun=o.srun||0;if(!o.autoL)o.autoL={A:true,B:false};if(!o.libDis)o.libDis={};if(!o.mid)o.mid='m'+Date.now();if(o.quick===undefined)o.quick=true;o.pen=!!o.pen;o.penSet=!!o.penSet;const fx=a=>{if(a.sty==='kisa')a.sty='orta';if(a.va==='3')a.va='kisa';if(a.vsug==='3')a.vsug='kisa';if(a.ssug==='kisa')a.ssug='orta'};o.rallies.forEach(r=>(r.acts||[]).forEach(fx));if(o.live&&o.live.acts)o.live.acts.forEach(fx);o.live=o.live||{rc:null,rg:null,acts:[],rskip:false,ph:{}};o.live.acts=o.live.acts||[];o.live.ph=o.live.ph||{};if(!o.rcMode)o.rcMode='A';o.rgN=o.rgN||{};o.rallies.forEach(r=>{if(r.by===undefined)r.by=(r.tag==='as'||r.tag==='srvh')?(r.sv||''):(r.tag?'':null)});if(o.tagSkip===undefined)o.tagSkip=-1;['A','B'].forEach(T=>{const t=o.teams[T];t.rot=t.rot||0;t.notes=t.notes||{};t.pairs=t.pairs||[];if(t.toAt===undefined)t.toAt=-1});return o}
 function valid(o){return o&&o.v===2&&o.teams&&['A','B'].every(T=>o.teams[T]&&Array.isArray(o.teams[T].roster)&&o.teams[T].lineup)&&o.score&&Array.isArray(o.draw)}
 
@@ -529,17 +547,17 @@ function point(T,fin){
   if(zero())['A','B'].forEach(X=>{tm(X).start=benchedLineup(X)});
   const s=st.score,O=other(T);
   const ra={t:Date.now(),set:st.setNo,srv:st.serve,sv:tm(st.serve).lineup[1]||'',rot:{A:tm('A').rot||0,B:tm('B').rot||0},sz:{A:setterZ('A'),B:setterZ('B')},on:{A:onList('A'),B:onList('B')},w:T,tag:null,by:null,rc:lv.rc,rg:lv.rg,rskip:!!lv.rskip,acts:lv.acts.map(a=>({...a}))};if(lv.gap!=null)ra.gap=lv.gap;
-  if(fin){ra.tag=fin.tag;ra.by=fin.by==null?null:fin.by;if(fin.tag==='as')ra.rg='='}
+  if(fin){ra.tag=fin.tag;ra.by=fin.by==null?null:fin.by;if(fin.et)ra.et=fin.et;if(fin.tag==='as')ra.rg='='}
   st.live=newLive();
   s[T]++;
   const tg=st.setNo===5?15:25,ends=s[T]>=tg&&s[T]-s[O]>=2;
   if(st.serve!==T){st.serve=T;rotate(T,1);st.srun=0}
   else if(st.midi){st.srun=(st.srun||0)+1;if(st.srun>=2&&!ends){const sv=ra.sv;rotate(T,1);rotate(O,1);st.srun=0;ra.mr=1;notify(`Midi kuralı: ${sv?'#'+sv+' ':''}2 servis attı, iki takım da bir rotasyon döndü.`)}}
-  ra.A=s.A;ra.B=s.B;st.rallies.push(ra);
+  ra.A=s.A;ra.B=s.B;st.rallies.push(ra);st.u=Date.now();
   st.pos={};
   if(!ends)['A','B'].forEach(X=>notify(autoLib(X)));
   animNext=true;
-  if(s[T]>=tg&&s[T]-s[O]>=2){st.sets.push({A:s.A,B:s.B,subs:{A:tm('A').subLog.slice(),B:tm('B').subLog.slice()},to:{A:tm('A').to,B:tm('B').to}});st.won[T]++;st.done=T;st.over=st.won[T]===3;setTimeout(()=>archiveCurrent(true),0)}
+  if(s[T]>=tg&&s[T]-s[O]>=2){st.sets.push({A:s.A,B:s.B,subs:{A:tm('A').subLog.slice(),B:tm('B').subLog.slice()},to:{A:tm('A').to,B:tm('B').to}});st.won[T]++;st.done=T;st.over=st.won[T]===3;setTimeout(()=>{archiveCurrent(true);sySoon(2500)},0)}
   renderAll();save();
 }
 function startSet(){
@@ -562,7 +580,7 @@ function archiveCurrent(quiet){
   if(tab==='ky')renderKayit();
   return ok;
 }
-function newMatch(){const had=hasData(st);if(had)archiveCurrent(true);change(()=>{st.mid='m'+Date.now();['A','B'].forEach(T=>{const t=tm(T);if(!t.start||st.setNo===1&&zero())t.start=benchedLineup(T)});st.setNo=1;st.sets=[];st.won={A:0,B:0};st.over=false;st.first='A';st.rallies=[];st.tagSkip=-1;startSet()});flash(had?'Önceki maç arşive kaydedildi. Yeni maç: 1. set, 0-0.':'Yeni maç: 1. set, 0-0.')}
+function newMatch(){const had=hasData(st);if(had)archiveCurrent(true);change(()=>{st.mid='m'+Date.now();['A','B'].forEach(T=>{const t=tm(T);if(!t.start||st.setNo===1&&zero())t.start=benchedLineup(T)});st.setNo=1;st.sets=[];st.won={A:0,B:0};st.over=false;st.first='A';st.rallies=[];st.tagSkip=-1;startSet()});flash(had?'Önceki maç arşive kaydedildi. Yeni maç: 1. set, 0-0.':'Yeni maç: 1. set, 0-0.');sySoon(2500)}
 function libEnter(T,z,want){
   const t=tm(T),free=t.roster.filter(p=>p.r==='L'&&!onCourt(T).includes(p.no)).map(p=>p.no);
   const L=want&&free.includes(want)?want:(free.includes(t.libSel)?t.libSel:free[0]);
@@ -971,12 +989,13 @@ function createAct(c){
   popI=lv.acts.length-1;animNext=true;
   renderBoard();renderAlerts();renderTools();save();
 }
+function srvGuess(a){if(!a||a.x1==null)return undefined;const [d,l]=toDL(other(a.T),a.x1,a.y1);if(d<0.15)return 'file';if(d>9||l<0||l>9)return 'out';return undefined}
 function lastAtt(){return [...st.live.acts].reverse().find(a=>a.k==='att')}
 function finishFromAct(a){
   if(a.k==='att'){
     if(!a.ty)a.ty='atak';if(!a.va)a.va=a.vsug;
     if(a.res==='sayi')point(a.T,{tag:'hucum',by:a.no});
-    else if(a.res==='hata')point(other(a.T),{tag:'hata',by:a.no});
+    else if(a.res==='hata')point(other(a.T),{tag:'hata',by:a.no,et:'atk'});
     else if(a.res==='blok')point(other(a.T),{tag:'blok',by:null});
   }
 }
@@ -1167,9 +1186,14 @@ function renderAlerts(){
     if(!last.tag&&!last.tskip){
       const opts=[last.srv===W?['as',`Ace <small>#${esc(last.sv)}</small>`]:['srvh',`Servis hatası <small>rakip #${esc(last.sv)}</small>`],['hucum','Hücum'],['blok','Blok'],['hata','Rakip hatası']];
       out.unshift(`<div class="al tag"><span>${esc(tm(W).name)} sayısı (${last.A}-${last.B}) nasıl geldi?</span>${opts.map(([k,n])=>`<button class="tg" data-tag="${k}">${n}</button>`).join('')}<button class="tg" data-tagskip="1">Geç</button></div>`);
-    }else if(last.by==null&&['hucum','blok','hata'].includes(last.tag)){
-      const P=last.tag==='hata'?other(W):W,nums=(last.on&&last.on[P])||onList(P);
-      out.unshift(`<div class="al tag"><span>${TAGN[last.tag]} (${last.A}-${last.B}) · ${esc(tm(P).name)}: ${{hucum:'kim vurdu?',blok:'kim bloke etti?',hata:'kim hata yaptı?'}[last.tag]}</span>${nums.map(n=>`<button class="tg" data-by="${esc(n)}">#${esc(n)}${nmOf(P,n)?` <small>${esc(first(nmOf(P,n)))}</small>`:''}</button>`).join('')}<button class="tg" data-by="">Bilmiyorum</button></div>`);
+    }else if(last.tag==='hata'&&(last.by==null||(last.et==null&&!last.etskip))){
+      const P=other(W),nums=(last.on&&last.on[P])||onList(P),ask=last.by==null;
+      out.unshift(`<div class="al tag ety"><span>Hata (${last.A}-${last.B}) · ${esc(tm(P).name)}${!ask&&last.by?` #${esc(last.by)}`:''}: ${ask?'ne hatası, kim yaptı?':'ne hatası?'}</span><div class="chips">${ETY.map(([k,n,ds,tf])=>`<button class="tg" data-et="${k}" aria-pressed="${last.et===k}"${ds?` title="${esc(ds)}"`:''}>${n}${tf?' <small>takım</small>':''}</button>`).join('')}${ask?'':'<button class="tg" data-etskip="1">Geç</button>'}</div>${ask?`<div class="chips">${nums.map(n=>`<button class="tg" data-by="${esc(n)}">#${esc(n)}${nmOf(P,n)?` <small>${esc(first(nmOf(P,n)))}</small>`:''}</button>`).join('')}<button class="tg" data-by="">Bilmiyorum</button></div>`:''}</div>`);
+    }else if(last.by==null&&['hucum','blok'].includes(last.tag)){
+      const P=W,nums=(last.on&&last.on[P])||onList(P);
+      out.unshift(`<div class="al tag"><span>${TAGN[last.tag]} (${last.A}-${last.B}) · ${esc(tm(P).name)}: ${{hucum:'kim vurdu?',blok:'kim bloke etti?'}[last.tag]}</span>${nums.map(n=>`<button class="tg" data-by="${esc(n)}">#${esc(n)}${nmOf(P,n)?` <small>${esc(first(nmOf(P,n)))}</small>`:''}</button>`).join('')}<button class="tg" data-by="">Bilmiyorum</button></div>`);
+    }else if(last.tag==='srvh'&&last.et==null&&!last.etskip){
+      out.unshift(`<div class="al tag ety"><span>Servis hatası (${last.A}-${last.B}) · ${esc(tm(last.srv).name)}${last.by?` #${esc(last.by)}`:''}: nasıl?</span>${SVE.map(([k,n])=>`<button class="tg" data-et="${k}">${n}</button>`).join('')}<button class="tg" data-etskip="1">Geç</button></div>`);
     }
   }
   const pend=last&&last.set===st.setNo&&st.tagSkip!==li&&((!last.tag&&!last.tskip)||(last.by==null&&['hucum','blok','hata'].includes(last.tag)));
@@ -1349,6 +1373,21 @@ function plTable(T,rs){
   const row=(o,lab)=>`<tr${lab?' class="tot"':''}><td>${lab||pName(T,o.no)}</td><td class="num"><b>${o.pts}</b></td><td class="num">${o.k}</td><td class="num">${o.b}</td><td class="num">${o.a}</td><td class="num">${o.sv}</td><td class="num">${o.se}</td><td class="num">${o.e}</td>${sign(o.pm)}</tr>`;
   return `<div class="scroll"><table class="st"><thead><tr><th>Oyuncu</th><th class="num">Sayı</th><th class="num">Hücum</th><th class="num">Blok</th><th class="num">Ace</th><th class="num">Servis</th><th class="num">Servis hatası</th><th class="num">Hata</th><th class="num">+/−</th></tr></thead><tbody>${rows.map(o=>row(o)).join('')}${row(t,'<b>Toplam</b>')}</tbody></table></div>`;
 }
+function errKey(r){if(r.tag==='srvh')return 's:'+(SVEN[r.et]?r.et:'');if(ETN[r.et])return r.et;const la=[...(r.acts||[])].reverse().find(a=>a.k==='att');return la&&la.res==='hata'&&la.T!==r.w?'atk':''}
+function errRecs(T,rs){return rs.filter(r=>r.w!==T&&(r.tag==='hata'||r.tag==='srvh')).map(r=>({r,k:errKey(r),no:r.by||''}))}
+function errCount(L){const c={};L.forEach(x=>{c[x.k]=(c[x.k]||0)+1});return c}
+const errSorted=c=>ERRL.filter(([k])=>c[k]).sort((a,b)=>(a[0]==='')-(b[0]==='')||c[b[0]]-c[a[0]]);
+function errBody(T,rs){
+  const L=errRecs(T,rs);if(!L.length)return '<p class="empty">Hata kaydı yok.</p>';
+  const c=errCount(L),mx=Math.max(...Object.values(c)),col=T==='A'?'var(--ca,#e9773e)':'var(--cb,#1f5fa8)',se=L.filter(x=>x.r.tag==='srvh').length;
+  const bars=errSorted(c).map(([k,n])=>`<div class="tr tre"><span>${esc(n)}</span><i style="width:${c[k]/mx*100}%;background:${k===''||k==='s:'?'#c3ccd8':col}"></i><b>${c[k]}</b></div>`).join('');
+  const m=new Map();L.forEach(x=>{if(!m.has(x.no))m.set(x.no,[]);m.get(x.no).push(x)});
+  const rows=[...m.entries()].sort((a,b)=>(a[0]==='')-(b[0]==='')||b[1].length-a[1].length||(+a[0])-(+b[0]));
+  const det=q=>{const cc=errCount(q);return errSorted(cc).map(([k,n])=>`${cc[k]} ${esc(n.toLocaleLowerCase('tr'))}`).join(', ')};
+  return `<p class="plsum"><b>${L.length}</b> hata · servis <b>${se}</b> · diğer <b>${L.length-se}</b></p>${bars}<h4 class="h4" style="margin-top:10px">Oyuncu bazında</h4><div class="scroll"><table class="st"><thead><tr><th>Oyuncu</th><th class="num">Hata</th><th>Dağılım</th></tr></thead><tbody>${rows.map(([no,q])=>`<tr><td>${no?pName(T,no):'<b>Takım / bilinmiyor</b>'}</td><td class="num"><b>${q.length}</b></td><td>${det(q)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const ERRHINT='Her hata rakibe bir sayıdır. Pozisyon hatası ve 4 vuruş takım hatasıdır, oyuncuya yazılmaz. Türü girilmemiş hücum hatalarında son atağı hata olan ralliler hücum hatası sayılır.';
+function errTop(T,rs,min){const L=errRecs(T,rs).filter(x=>x.k&&x.k!=='s:'),c=errCount(L);return errSorted(c).filter(([k])=>c[k]>=(min||2)).slice(0,3).map(([k,n])=>`${n.toLocaleLowerCase('tr')} ${c[k]}`).join(', ')}
 function tagList(T,rs,col){
   const x=tagStats(T,rs),mx=Math.max(1,...Object.values(x.c),x.none);
   return `${TAGS.map(([k,n])=>`<div class="tr"><span>${n}</span><i style="width:${x.c[k]/mx*100}%;background:${col}"></i><b>${x.c[k]}</b></div>`).join('')}<div class="tr"><span>Etiketsiz</span><i style="width:${x.none/mx*100}%;background:#c3ccd8"></i><b>${x.none}</b></div><p class="hint">Rakibe hatayla verilen sayı: ${x.given}</p>`;
@@ -1511,7 +1550,7 @@ function matchSummary(rs){
   if(!rs.length)return {us,op,note};
   // errors
   const tA=tagStats('A',rs),tB=tagStats('B',rs),seA=rs.filter(r=>r.w==='B'&&r.tag==='srvh').length;
-  if(tA.given+tB.given>=4)us.push(`<b>Hatalar:</b> ${esc(A)} rakibe hatayla ${tA.given} sayı verdi${seA?` (${seA} servis hatası)`:''}, ${esc(B)} ${tB.given} verdi${Math.abs(tA.given-tB.given)>=3?` — fark ${Math.abs(tA.given-tB.given)} sayı`:''}.`);
+  if(tA.given+tB.given>=4){const eA=errTop('A',rs);us.push(`<b>Hatalar:</b> ${esc(A)} rakibe hatayla ${tA.given} sayı verdi${seA?` (${seA} servis hatası)`:''}, ${esc(B)} ${tB.given} verdi${Math.abs(tA.given-tB.given)>=3?` — fark ${Math.abs(tA.given-tB.given)} sayı`:''}${eA?`. En sık hatamız: ${esc(eA)}`:''}.`)}
   // side-out and weakest rotation
   const ro=rotStats('A',rs).filter(o=>o.w+o.l>=4),rw=ro.reduce((a,o)=>a+o.rw,0),rn=ro.reduce((a,o)=>a+o.rn,0);
   const roB=rotStats('B',rs),rwB=roB.reduce((a,o)=>a+o.rw,0),rnB=roB.reduce((a,o)=>a+o.rn,0);
@@ -1710,11 +1749,12 @@ function renderStats(){
   const dig=T=>card(`Defans · ${esc(tm(T).name)}`,digTable(T,rs));
   const rcset=`<div class="card wide"><h3>Karşılama kaydı <small>sayıdan sonra kim karşıladı ve nasıldı sorulur</small></h3><div class="ssel"><span>Hangi takım için sorulsun:</span><div class="grp" role="group" aria-label="Karşılama kaydı">${[['A',esc(short(tm('A').name))],['both','İki takım'],['off','Kapalı']].map(([k,n])=>`<button data-rcmode="${k}" aria-pressed="${st.rcMode===k}">${n}</button>`).join('')}</div></div><details><summary>Not adlarını değiştir</summary><div class="nl">${RG.map(([k,sy,def,ds])=>`<label class="nr"><span><b>${sy}</b> ${esc(ds)}</span><input id="rgn${RG.findIndex(x=>x[0]===k)}" data-rgn="${esc(k)}" maxlength="16" value="${esc(rgName(k))}" placeholder="${esc(def)}"></label>`).join('')}</div></details></div>`;
   const tags=card('Sayılar nasıl geldi',`<div class="two"><div><h4 class="h4">${esc(tm('A').name)} · ${tagStats('A',rs).w} sayı</h4>${tagList('A',rs,'var(--ca)')}</div><div><h4 class="h4">${esc(tm('B').name)} · ${tagStats('B',rs).w} sayı</h4>${tagList('B',rs,'var(--cb)')}</div></div>`,1);
+  const errc=T=>errRecs(T,rs).length?card(`Hatalar · ${esc(tm(T).name)}`,errBody(T,rs)+`<p class="hint">${ERRHINT}</p>`,0,'rakibe verilen sayılar'):'';
   const rot=T=>card(`Rotasyonlar · ${esc(tm(T).name)}`,rotTable(T,rs,live?rotKey(T):'')+'<p class="hint">Karşılamada: servis karşılarken alınan sayı. Serviste: takımın kendi servisinde alınan sayı. P1 = pasör 1. bölgede.</p>',0,live?'vurgulu: şu anki':'');
   const srv=T=>card(`Servisçiler · ${esc(tm(T).name)}`,srvTable(T,rs)+'<p class="hint">Sayı: kendi servisindeyken takımın aldığı sayı. Seri: bir servis sırasında üst üste alınan en çok sayı.</p>');
   const subs=card('Değişiklikler ve molalar',`<div class="figs">${(s==='all'?sets:[s]).map(subsHTML).join('')}</div>`,1);
   const rep=`<div class="card wide"><details id="repdet"><summary>Rapor metni (maçın tamamı)</summary><textarea id="reptxt" readonly aria-label="Rapor metni"></textarea></details></div>`;
-  $('#stats').innerHTML=sel+`<div class="sgrid">${sumc}${dvc}${flow}${pl('A')}${pl('B')}${rc('A')}${rc('B')}${rzc('A')}${rzc('B')}${k1c('A')}${k1c('B')}${att('A')}${att('B')}${play('A')}${play('B')}${smap('A')}${smap('B')}${map('A')}${map('B')}${dig('A')}${dig('B')}${tags}${rot('A')}${rot('B')}${srv('A')}${srv('B')}${subs}${rcset}${rep}</div>`;
+  $('#stats').innerHTML=sel+`<div class="sgrid">${sumc}${dvc}${flow}${pl('A')}${pl('B')}${rc('A')}${rc('B')}${rzc('A')}${rzc('B')}${k1c('A')}${k1c('B')}${att('A')}${att('B')}${play('A')}${play('B')}${smap('A')}${smap('B')}${map('A')}${map('B')}${dig('A')}${dig('B')}${tags}${errc('A')}${errc('B')}${rot('A')}${rot('B')}${srv('A')}${srv('B')}${subs}${rcset}${rep}</div>`;
   $('#reptxt').value=reportText();
   drawFigs();
 }
@@ -1730,6 +1770,7 @@ function reportText(){
     const x=tagStats(T,all);
     out.push('',`== ${nm(T)} ==`);
     out.push(`Kazanılan ${x.w} sayı: `+TAGS.map(([k,n])=>`${n} ${x.c[k]}`).join(', ')+`, etiketsiz ${x.none}. Rakibe hatayla verilen: ${x.given}.`);
+    {const L=errRecs(T,all);if(L.length){const c=errCount(L);out.push(`Hatalar (${L.length}): `+errSorted(c).map(([k,n])=>`${n} ${c[k]}`).join(', '))}}
     {const loc=rcRecs(T,all).filter(x=>x.z!=null);if(loc.length)out.push('Karşılama bölgeleri: '+RZ_ORDER.map(z=>{const a=rzAgg(loc.filter(x=>x.z===z));return a.n?`${z} (${RZ_NM[z]}) ${a.n} top, pozitif %${a.pos}`:''}).filter(Boolean).join(' · '))}
     {const L=k1Recs(T,all);if(L.length)out.push('Karşılamadan ilk atak: '+K1G.map(g=>{const at=L.filter(x=>x.g===g).map(k1A).filter(Boolean);if(!at.length)return '';const t=attAgg(at);return `${rgSym(g)} sonrası ${at.length} atak (sayı %${t.kp}, verim ${pctS(t.eff)}; `+AZ.map(([z,sy])=>{const c=at.filter(a=>k1Z(a)===z).length;return c?`${sy} %${pct(c,at.length)}`:''}).filter(Boolean).join(', ')+')'}).filter(Boolean).join(' · '))}
     const rk=rcStats(T,all);if(rk.tot.n)out.push(`Karşılama: ${rk.tot.n} (pozitif %${rk.tot.pos}, ++ %${rk.tot.perf}, verim ${rk.tot.eff<0?'−%'+(-rk.tot.eff):'%'+rk.tot.eff}) · `+rk.rows.map(o=>`${o.no==='?'?'bilinmiyor':'#'+o.no+(nmOf(T,o.no)?' '+nmOf(T,o.no):'')} ${o.n} (poz %${o.pos})`).join(', '));
@@ -1761,7 +1802,7 @@ h1{font-size:26px;margin:0}h2{font-size:17px;margin:24px 0 8px;border-bottom:2px
 table{width:100%;border-collapse:collapse;margin:2px 0 8px;font-size:12px}th{font-size:11px;color:#555;text-align:left;border-bottom:1.5px solid #888;padding:4px;font-weight:600}td{padding:4px;border-bottom:1px solid #ddd;vertical-align:top}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}small{color:#666;display:block;font-size:10.5px}.pos{color:#17703f;font-weight:700}.neg{color:#c1272d;font-weight:700}.tot td{border-top:1.5px solid #888;background:#f4f6f9}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sec,table{page-break-inside:avoid}
-.tr{display:grid;grid-template-columns:10em 1fr 2em;gap:8px;align-items:center;margin:3px 0}.tr.tr2{grid-template-columns:10em 1fr 6.5em}.tr i{display:block;height:9px;border-radius:5px;min-width:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.tr b{text-align:right}
+.tr{display:grid;grid-template-columns:10em 1fr 2em;gap:8px;align-items:center;margin:3px 0}.tr.tr2{grid-template-columns:10em 1fr 6.5em}.tr.tre{grid-template-columns:12.5em 1fr 2em}.tr i{display:block;height:9px;border-radius:5px;min-width:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.tr b{text-align:right}
 .hint,.empty{color:#666;font-size:11.5px;margin:4px 0}.h4{font-size:13px;margin:6px 0 4px}
 svg{max-width:100%;height:auto;display:block}svg text{font:11px sans-serif;fill:#555}svg .fl{font-weight:700;fill:#111}
 .btn{position:fixed;right:16px;top:16px;font:600 15px sans-serif;padding:11px 16px;border-radius:9px;border:0;background:#e9773e;color:#1a0d05;cursor:pointer}
@@ -1796,6 +1837,7 @@ svg,circle,rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <h2>Defans</h2>${two(T=>digTable(T,all))}
 <h2>Sayı akışı</h2><p class="hint">Çizgi yukarıdaysa ${esc(A)}, aşağıdaysa ${esc(B)} önde.</p>${flows}
 <h2>Sayılar nasıl geldi</h2>${two(T=>tagList(T,all,T==='A'?'#e9773e':'#1f5fa8'))}
+${all.some(r=>r.tag==='hata'||r.tag==='srvh')?`<h2>Hatalar</h2>${two(T=>errBody(T,all))}<p class="hint">${ERRHINT}</p>`:''}
 <h2>Rotasyonlar</h2>${two(T=>rotTable(T,all,''))}<p class="hint">Karşılamada: servis karşılarken alınan sayı. Serviste: takımın kendi servisinde alınan sayı. P1 = pasör 1. bölgede.</p>
 <h2>Servisçiler</h2>${two(T=>srvTable(T,all))}
 <h2>Değişiklikler ve molalar</h2><div class="two">${sets.map(subsHTML).join('')}</div>
@@ -1805,6 +1847,7 @@ let arcDel=null;
 const fmtD=iso=>{try{return new Date(iso).toLocaleString('tr-TR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
 const metaTxt=m=>`Setler ${m.won.A}-${m.won.B}${m.sets.length?' ('+m.sets.join(', ')+')':''}${m.over?'':` · ${m.setNo}. set ${m.score.A}-${m.score.B}`} · ${m.n} ralli`;
 function renderKayit(){
+  renderSync();
   $('#kcur').textContent=`${tm('A').name} – ${tm('B').name} · ${metaTxt(metaOf(st))}`;
   const l=arch();
   $('#arc').innerHTML=l.length?l.map(e=>`<li><span class="nm"><b>${esc(e.meta.A)} – ${esc(e.meta.B)}${e.id===st.mid?' <small>· şu an açık</small>':''}</b><small>${esc(metaTxt(e.meta))} · ${esc(fmtD(e.d))}</small></span>${e.id===st.mid?'':`<button data-arcopen="${esc(e.id)}">Aç</button>`}<button data-arcbk="${esc(e.id)}">Yedek indir</button>${arcDel===e.id?`<button class="del" data-arcdel2="${esc(e.id)}">Evet, sil</button><button data-arcdel0="1">Vazgeç</button>`:`<button data-arcdel="${esc(e.id)}">Sil</button>`}</li>`).join(''):'<li><span class="nm hint">Arşiv boş. Yeni maç başlattığında ya da bir set bittiğinde maç buraya kendiliğinden kaydedilir.</span></li>';
@@ -1873,6 +1916,168 @@ function localDl(){
     if(apple&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).then(()=>res({status:'saved'}),e=>{if(e&&e.name==='AbortError')rej({code:'declined'});else anchor()});return}
     anchor();
   })};
+}
+/* ---------- cihazlar arası eşitleme (GitHub özel depo) ---------- */
+const KS='vbpt-sync';
+function syc(v){try{if(v===undefined){const o=JSON.parse(localStorage.getItem(KS)||'null');return o&&typeof o==='object'?o:{}}localStorage.setItem(KS,JSON.stringify(v));return true}catch(_){return v===undefined?{}:false}}
+let syBusy=false,syAgain=false,syT=0,syDue=0,syLast=0,syMsg='',syLinkOpen=false,syOffAsk=false;
+const syOn=()=>{const s=syc();return !!(s.o&&s.r&&s.k)};
+function hashS(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+function b64u8(str){const b=new TextEncoder().encode(str);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)}
+function syCode(s){return 'AOV1.'+b64u8(JSON.stringify({o:s.o,r:s.r,k:s.k})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function syDecode(t){const m=/AOV1\.([A-Za-z0-9_-]+)/.exec(String(t||''));if(!m)return null;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const o=JSON.parse(new TextDecoder().decode(u));return o&&o.o&&o.r&&o.k?o:null}catch(_){return null}}
+const syLinkText=()=>{const c=syCode(syc());return window.AO_STANDALONE&&/^https?:$/.test(location.protocol)?`${location.origin}${location.pathname}#aosync=${c}`:c};
+function gh(s,path,opt){
+  opt=opt||{};
+  return fetch(`https://api.github.com/repos/${encodeURIComponent(s.o)}/${encodeURIComponent(s.r)}${path}`,{method:opt.method||'GET',cache:'no-store',headers:{Authorization:'Bearer '+s.k,Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
+}
+async function syErr(e){
+  if(e&&typeof e.status==='number'&&'ok' in e){
+    const c=e.status;let m='';try{m=(await e.json()).message||''}catch(_){}
+    if(c===401)return 'Erişim anahtarı geçersiz ya da süresi dolmuş. GitHub\'da yeni anahtar oluşturup tekrar bağlan.';
+    if((c===403||c===429)&&/rate limit/i.test(m))return 'GitHub kısa süreliğine sınırladı; birkaç dakika sonra kendiliğinden denenecek.';
+    if(c===403)return 'Anahtarın bu depoya yazma izni yok. Anahtar ayarlarında Contents: Read and write seç.';
+    if(c===404)return 'Depo bulunamadı. Kullanıcı adı, depo adı ve anahtarın bu depoya erişimi doğru mu?';
+    return `GitHub hatası (${c})${m?': '+m:''}`;
+  }
+  if(navigator.onLine===false)return 'İnternet yok; bağlantı gelince eşitlenecek.';
+  return 'GitHub\'a ulaşılamadı; internet bağlantısını kontrol et.'+(window.AO_STANDALONE?'':' claude.ai görünümünde dış bağlantı kapalı olabilir: eşitlemeyi ana ekrandaki ya da tarayıcıdaki AO Volley uygulamasında kur.');
+}
+function sySoon(ms){if(!syOn())return;ms=ms==null?45000:ms;const due=Date.now()+ms;if(syT&&syDue<=due)return;clearTimeout(syT);syDue=due;syT=setTimeout(()=>{syT=0;syncNow()},ms)}
+function syDel(id){if(!syOn())return;const s=syc();s.del=s.del||{};s.del[id]=1;syc(s)}
+function syReplaceOpen(x){pushSnap(snap());st=normalize(JSON.parse(JSON.stringify(x)));popI=-1;renderAll();renderRoster('A');renderRoster('B');store(st)}
+async function syncNow(manual){
+  if(!syOn())return;
+  if(syBusy){syAgain=true;return}
+  if(syT){clearTimeout(syT);syT=0}
+  if(navigator.onLine===false){const s=syc();s.err='İnternet yok; bağlantı gelince eşitlenecek.';syc(s);renderSync();if(manual)flash(s.err);return}
+  syBusy=true;renderSync();
+  const s=syc();s.known=s.known||{};s.del=s.del||{};const del0=new Set(Object.keys(s.del));
+  let up=0,down=0,nw=0,gone=0,clash=false;
+  const P=id=>`/contents/maclar/${encodeURIComponent(id)}.json`;
+  const get=async id=>{const r=await gh(s,P(id),{raw:true});if(r.status===404)return null;if(!r.ok)throw r;let o=null;try{o=JSON.parse(await r.text())}catch(_){return null}if(o&&o.deleted)return {deleted:true};return o&&o.s&&valid(o.s)?o:null};
+  const put=async(id,obj,sha,msg)=>{const body={message:msg,content:b64u8(JSON.stringify(obj))};if(sha)body.sha=sha;const r=await gh(s,P(id),{method:'PUT',body});if(r.status===409||r.status===422){clash=true;return null}if(!r.ok)throw r;const j=await r.json();return j&&j.content&&j.content.sha};
+  const putE=async(e,sha)=>{const x=await put(e.id,{app:'ao-volley',v:3,id:e.id,d:e.d,meta:e.meta,s:e.s},sha,`AO Volley: ${e.meta.A} – ${e.meta.B}`);if(x)up++;return x};
+  try{
+    if(hasData(st))archiveCurrent(true);
+    const res=await gh(s,'/contents/maclar'),rem={};
+    if(res.ok){const j=await res.json();if(Array.isArray(j))j.forEach(f=>{const m=/^(.+)\.json$/.exec(f.name||'');if(m&&f.type==='file')rem[m[1]]=f.sha})}
+    else if(res.status!==404)throw res;
+    // bu cihazda silinenler: buluta "silindi" kaydı yaz
+    for(const id of Object.keys(s.del)){
+      if(id===st.mid){delete s.del[id];continue}
+      if(rem[id]){const k=s.known[id];if(!(k&&k.x&&k.sha===rem[id])){const sha=await put(id,{app:'ao-volley',v:3,id,deleted:true,d:new Date().toISOString()},rem[id],'AO Volley: maç silindi');if(!sha)continue;s.known[id]={sha,x:1};rem[id]=sha;gone++}}
+      delete s.del[id];
+    }
+    const l=arch(),out=[],seen=new Set();
+    for(const e of l){
+      seen.add(e.id);
+      if(s.del[e.id])continue;
+      const h=hashS(JSON.stringify(e.s)),k=s.known[e.id],rsha=rem[e.id];
+      if(!rsha){const sha=await putE(e,null);if(sha)s.known[e.id]={sha,h};out.push(e);continue}
+      if(k&&k.sha===rsha){
+        if(k.x){if(e.id===st.mid){const sha=await putE(e,rsha);if(sha)s.known[e.id]={sha,h};out.push(e)}else gone++;continue}
+        if(k.h!==h){const sha=await putE(e,rsha);if(sha)s.known[e.id]={sha,h}}
+        out.push(e);continue;
+      }
+      const o=await get(e.id);
+      if(!o){out.push(e);continue}
+      if(o.deleted){
+        if(k&&k.h===h&&e.id!==st.mid){s.known[e.id]={sha:rsha,x:1};gone++;continue}
+        const sha=await putE(e,rsha);if(sha)s.known[e.id]={sha,h};out.push(e);continue;
+      }
+      const rh=hashS(JSON.stringify(o.s));
+      if(rh===h){s.known[e.id]={sha:rsha,h};out.push(e);continue}
+      const rn=o.s.rallies.length,ln=e.s.rallies.length,win=(k&&k.h===h)||rn>ln||(rn===ln&&(o.s.u||0)>(e.s.u||0));
+      if(win){out.push({id:e.id,d:o.d||e.d,meta:o.meta||metaOf(o.s),s:o.s});s.known[e.id]={sha:rsha,h:rh};down++;if(e.id===st.mid)syReplaceOpen(o.s)}
+      else{const sha=await putE(e,rsha);if(sha)s.known[e.id]={sha,h};out.push(e)}
+    }
+    for(const id of Object.keys(rem)){
+      if(seen.has(id))continue;
+      const k=s.known[id];if(k&&k.sha===rem[id]&&(k.x||k.c))continue;
+      const o=await get(id);if(!o)continue;
+      if(o.deleted){s.known[id]={sha:rem[id],x:1};continue}
+      out.push({id,d:o.d||new Date(0).toISOString(),meta:o.meta||metaOf(o.s),s:o.s,_n:1});
+      s.known[id]={sha:rem[id],h:hashS(JSON.stringify(o.s))};
+    }
+    // senkron sırasında arşive eklenen / silinen maçlar
+    {const f=syc();Object.keys(f.del||{}).forEach(id=>{if(!del0.has(id))s.del[id]=1})}
+    const now=arch(),ids=new Set(out.map(e=>e.id));
+    now.forEach(e=>{if(!ids.has(e.id)&&!seen.has(e.id)){out.push(e);ids.add(e.id)}else if(e.id===st.mid){const i=out.findIndex(x=>x.id===e.id);if(i>=0&&String(e.d||'')>String(out[i].d||''))out[i]=e}});
+    const nowIds=new Set(now.map(e=>e.id));
+    for(let i=out.length-1;i>=0;i--)if(seen.has(out[i].id)&&!nowIds.has(out[i].id)&&s.del[out[i].id])out.splice(i,1);
+    Object.keys(s.known).forEach(id=>{if(!rem[id]&&!ids.has(id))delete s.known[id]});
+    // bu cihazda en fazla 20 maç: buluta güvenle yazılmamış maç hiç atılmaz
+    const safe=e=>{const k=s.known[e.id];return !!(k&&!k.x&&k.h===hashS(JSON.stringify(e.s)))};
+    const must=out.filter(e=>e.id===st.mid||!safe(e)),rest=out.filter(e=>!must.includes(e)).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
+    let keep=[...must,...rest.slice(0,Math.max(0,20-must.length))];const drop=rest.slice(keep.length-must.length);
+    const strip=x=>x.map(({_n,...e})=>e);
+    keep.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
+    let ok=arch(strip(keep));
+    while(!ok){const i=keep.map((e,j)=>[e,j]).filter(([e])=>!must.includes(e)).map(([,j])=>j).pop();if(i==null)break;drop.push(keep.splice(i,1)[0]);ok=arch(strip(keep))}
+    drop.forEach(e=>{const k=s.known[e.id];if(k)s.known[e.id]={sha:k.sha,h:k.h,c:1,meta:e.meta,d:e.d}});
+    keep.forEach(e=>{const k=s.known[e.id];if(k&&k.c)s.known[e.id]={sha:k.sha,h:k.h};if(e._n)nw++});
+    if(!ok)throw new Error('quota');
+    s.last=new Date().toISOString();s.err=clash?'Bir maç diğer cihazla aynı anda yazıldı; birazdan yeniden denenecek.':'';
+    if(clash)sySoon(15000);
+  }catch(e){s.err=e&&e.message==='quota'?'Bu cihazın depolaması dolu; eski maçları sil.':await syErr(e)}
+  {const f=syc();if(!(f.o===s.o&&f.r===s.r&&f.k===s.k)){syBusy=false;syLast=Date.now();if(tab==='ky')renderKayit();else renderSync();return}}
+  syc(s);syBusy=false;syLast=Date.now();
+  if(tab==='ky')renderKayit();else renderSync();
+  const parts=[];if(nw)parts.push(`${nw} yeni maç geldi`);if(down-nw>0)parts.push(`${down-nw} maç güncellendi`);if(up)parts.push(`${up} maç gönderildi`);if(gone)parts.push(`${gone} silme işlendi`);
+  if(manual)flash(s.err||(parts.length?'Eşitlendi: '+parts.join(', ')+'.':'Eşitlendi; her şey güncel.'));
+  else if(nw&&!s.err)flash(`Diğer cihazdan ${nw} maç geldi (Kayıtlar).`);
+  if(syAgain){syAgain=false;sySoon(1500)}
+}
+async function syConnect(o,r,k){
+  o=String(o||'').trim().replace(/^@/,'');r=String(r||'').trim();k=String(k||'').trim();
+  const m=/github\.com\/([^/\s]+)\/([^/\s#?]+)/i.exec(r);if(m){o=o||m[1];r=m[2]}
+  else if(/^[^/\s]+\/[^/\s]+$/.test(r)){const [a,b]=r.split('/');o=o||a;r=b}
+  r=r.replace(/\.git$/,'');
+  if(!o||!r||!k){syMsg='Kullanıcı adı, depo adı ve anahtarı doldur.';renderSync();return}
+  syMsg='Bağlanılıyor…';renderSync();
+  try{
+    const res=await gh({o,r,k},'');if(!res.ok)throw res;const j=await res.json();
+    syc({o,r,k,known:{},del:{},pub:!j.private,last:'',err:''});syMsg='';syLinkOpen=false;
+    flash(j.private?'Eşitleme bağlandı. Maçlar gönderiliyor…':'Bağlandı ama depo herkese açık! Depoyu Private yapmanı öneririm.');
+    if(tab==='ky')renderKayit();else renderSync();
+    syncNow(true);
+  }catch(e){syMsg=await syErr(e);renderSync()}
+}
+function renderSync(){
+  const el=$('#sync');if(!el)return;const s=syc();
+  if(!syOn()){
+    if(el.querySelector('#syo')){const m=el.querySelector('#symsg');if(m)m.textContent=syMsg;return}
+    el.innerHTML=`<h3>Cihazlar arası eşitleme <small>tablet ↔ bilgisayar</small></h3>
+<p class="hint" style="margin-top:0">Maçlar GitHub hesabındaki özel (Private) bir depoya kaydedilir. Bağlantıyı kurduğun her cihazda maç arşivi kendiliğinden eşitlenir: tablette tuttuğun maç bilgisayarda da açılır. Kurulum her cihazda bir kez yapılır.${window.AO_STANDALONE?'':' <b>Not:</b> eşitleme ana ekrandaki ya da tarayıcıdaki AO Volley uygulamasında çalışır.'}</p>
+<div class="syf"><label><span>GitHub kullanıcı adı</span><input id="syo" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="kullanıcı adın" value="${esc(s.o||'')}"></label><label><span>Depo adı</span><input id="syr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(s.r||'ao-volley-veri')}"></label><label><span>Erişim anahtarı (token)</span><input id="syk" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label></div>
+<div class="bar"><button class="dlb" data-syconn="1">Bağlan</button><span class="hint" style="margin:0" id="symsg">${esc(syMsg)}</span></div>
+<details class="syd"><summary>Diğer cihazdan bağlantı kodun var mı?</summary><div class="bar"><input id="sycode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AOV1.… kodunu ya da bağlantı linkini yapıştır"><button data-sycode="1">Kodla bağlan</button></div></details>
+<details class="syd"><summary>Nasıl kurulur? (bir kez, 5 dakika)</summary><ol>
+<li>github.com'da sağ üstteki <b>+</b> → <b>New repository</b>. Ad: <b>ao-volley-veri</b>, <b>Private</b> seç, "Add a README file" kutusunu işaretle, <b>Create repository</b>.</li>
+<li>Profil fotoğrafı → <b>Settings</b> → en altta <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+<li>Token name: <b>AO Volley</b>. Expiration: en uzun süreyi seç. Repository access: <b>Only select repositories</b> → <b>ao-volley-veri</b>.</li>
+<li>Permissions bölümünde <b>Contents</b> → <b>Read and write</b>. Sonra <b>Generate token</b>; çıkan anahtarı kopyala (bir kez gösterilir).</li>
+<li>Kullanıcı adını, depo adını ve anahtarı buraya yapıştırıp <b>Bağlan</b>'a bas.</li>
+<li>Diğer cihazda tekrar anahtar oluşturma: bu cihazda <b>Diğer cihaza bağlantı kodu</b>'na bas, kodu oraya gönder ve yapıştır.</li></ol></details>`;
+    return;
+  }
+  const cl=Object.entries(s.known||{}).filter(([,k])=>k.c&&k.meta).sort((a,b)=>String(b[1].d||'').localeCompare(String(a[1].d||'')));
+  const cls=syBusy?'run':s.err?'bad':s.last?'ok':'',txt=syBusy?'Eşitleniyor…':s.err?s.err:s.last?`Eşitlendi · ${fmtD(s.last)}`:'Henüz eşitlenmedi';
+  el.innerHTML=`<h3>Cihazlar arası eşitleme <small>${esc(s.o)}/${esc(s.r)}</small></h3>
+<p class="systat ${cls}" id="systat"><i></i><span>${esc(txt)}</span></p>
+${s.pub?'<p class="hint" style="color:var(--bad);margin-top:0">Bu depo herkese açık (Public): maçların herkes tarafından görülebilir. GitHub\'da depo → Settings → Change visibility → Private yap.</p>':''}
+<p class="hint" style="margin-top:0">Maç tutulurken 45 saniyede bir, set bitince, uygulama açılınca ve Kayıtlar'a girince kendiliğinden eşitlenir. İnternet yoksa bekler, gelince gönderir. Aynı maçı aynı anda iki cihazda tutma.</p>
+<div class="bar"><button class="dlb" data-sync="1"${syBusy?' disabled':''}>Şimdi eşitle</button><button data-sylink="1" aria-pressed="${syLinkOpen}">Diğer cihaza bağlantı kodu</button>${syOffAsk?'<button class="del" data-syoff2="1">Evet, bağlantıyı kes</button><button data-syoff0="1">Vazgeç</button>':'<button data-syoff="1">Bağlantıyı kes</button>'}</div>
+${syLinkOpen?`<div class="sylink"><p class="hint" style="margin-top:0">Diğer cihazda AO Volley → Kayıtlar → Eşitleme → "Diğer cihazdan bağlantı kodun var mı?" alanına yapıştır. ${window.AO_STANDALONE?'Bilgisayarda bu linki tarayıcıda açman da yeter. ':''}Kodun içinde erişim anahtarın var: sadece kendi cihazlarına ya da maçları görmesini istediğin kişiye gönder.</p><textarea id="sylinktxt" readonly aria-label="Bağlantı kodu">${esc(syLinkText())}</textarea><div class="bar"><button data-sycopy="1">Kopyala</button>${navigator.share?'<button data-syshare="1">Paylaş</button>':''}</div></div>`:''}
+${cl.length?`<h4 class="h4" style="margin-top:14px">Bulutta duran eski maçlar <small style="display:inline;color:var(--mute)">· bu cihazda en fazla 20 maç tutulur</small></h4><ul class="arc">${cl.map(([id,k])=>`<li><span class="nm"><b>${esc(k.meta.A)} – ${esc(k.meta.B)}</b><small>${esc(metaTxt(k.meta))} · ${esc(fmtD(k.d))}</small></span><button data-syget="${esc(id)}">Aç</button></li>`).join('')}</ul>`:''}`;
+  const sub=$('#arcsub');if(sub)sub.textContent=syOn()?'bu cihazda en fazla 20 maç · bulutla eşitli':'bu cihazda, en fazla 20 maç';
+}
+async function syGet(id){
+  const s=syc();flash('Maç buluttan iniyor…');
+  try{const r=await gh(s,`/contents/maclar/${encodeURIComponent(id)}.json`,{raw:true});if(!r.ok)throw r;const o=JSON.parse(await r.text());if(!o||!o.s||!valid(o.s))throw new Error('bad');
+    if(loadMatch(o.s,'Buluttaki maç açıldı.')){const x=syc();if(x.known&&x.known[id]){x.known[id]={sha:x.known[id].sha,h:hashS(JSON.stringify(o.s))};syc(x)}renderKayit()}
+  }catch(e){flash(e&&e.message==='bad'?'Buluttaki dosya okunamadı.':await syErr(e))}
 }
 /* ---------- pointer ---------- */
 function pt(e){const m=$('#world').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [p.x,p.y]}
@@ -1988,14 +2193,16 @@ document.addEventListener('click',e=>{
   if(d.szgo){const [T,z]=d.szgo.split('|');setterStart(T,+z);return}
   if(d.unrot){change(()=>{rotate(d.unrot,-1);st.pos={}});return}
   if(d.to){const T=d.to;if(tm(T).to>=2)return;change(()=>{tm(T).to++;tm(T).toAt=st.rallies.length});flash(`${tm(T).name} mola aldı (${tm(T).to}/2).`);return}
-  if(d.tag){const r=st.rallies[st.rallies.length-1],k=d.tag;if(!r)return;const auto=k==='as'||k==='srvh';change(()=>{r.tag=k;r.by=auto?(r.sv||''):null;if(k==='as'&&rcOn(other(r.srv)))r.rg='='});if(auto&&r.sv)flash(`${k==='as'?'Ace':'Servis hatası'}: ${tag(r.srv,r.sv)}`);return}
+  if(d.tag){const r=st.rallies[st.rallies.length-1],k=d.tag;if(!r)return;const auto=k==='as'||k==='srvh';change(()=>{r.tag=k;r.by=auto?(r.sv||''):null;delete r.et;delete r.etskip;if(k==='srvh'){const g=srvGuess((r.acts||[]).find(x=>x.k==='srv'));if(g)r.et=g}if(k==='as'&&rcOn(other(r.srv)))r.rg='='});if(auto&&r.sv)flash(`${k==='as'?'Ace':'Servis hatası'}: ${tag(r.srv,r.sv)}`);return}
+  if(d.et!==undefined){const r=st.rallies[st.rallies.length-1];if(!r)return;const ty=ETY.find(x=>x[0]===d.et);change(()=>{r.et=d.et;if(r.tag==='hata'&&ty&&ty[3]&&r.by==null)r.by=''});return}
+  if(d.etskip){const r=st.rallies[st.rallies.length-1];if(r){r.etskip=true;save();renderAlerts()}return}
   if(d.by!==undefined){const r=st.rallies[st.rallies.length-1];if(r)change(()=>{r.by=d.by});return}
   if(d.pclose){popI=-1;renderBoard();return}
   if(['prc','pno','prg','pty','pres','pse','pdel','psn','psty','pskip','pdc','pdg','pva'].some(k=>d[k]!==undefined)){
     const lv=st.live,a=lv.acts[popI];if(!a)return;
     if(d.pdel){change(()=>{lv.acts.splice(popI,1);if(a.k==='srv'){lv.rc=null;lv.rg=null;lv.ph={}}popI=-1});return}
     if(d.pskip){change(()=>{lv.acts.splice(popI,1);if(a.k==='dig')lv.ph={...lv.ph,[a.T]:'att',[other(a.T)]:'def'};popI=-1;animNext=true});return}
-    if(d.pse){point(other(a.T),{tag:'srvh',by:a.no});return}
+    if(d.pse){point(other(a.T),{tag:'srvh',by:a.no,et:srvGuess(a)});return}
     if(d.prc!==undefined){change(()=>{a.rc=d.prc;lv.rc=d.prc});return}
     if(d.psn!==undefined){change(()=>{a.no=d.psn;if(lv.sp&&lv.sp[a.T])lv.sp[a.T].no=d.psn;animNext=true});return}
     if(d.pdc!==undefined){change(()=>{a.no=d.pdc});return}
@@ -2043,7 +2250,7 @@ document.addEventListener('click',e=>{
   if(d.rg!==undefined){const r=st.rallies[st.rallies.length-1];if(r)change(()=>{r.rg=d.rg});return}
   if(d.rcskip){const r=st.rallies[st.rallies.length-1];if(r){r.rskip=true;save();renderAlerts()}return}
   if(d.rcmode){st.rcMode=d.rcmode;save();renderStats();renderAlerts();return}
-  if(d.tab){tab=d.tab;document.body.dataset.tab=tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('#pane-mac').hidden=tab!=='mac';$('#pane-tm').hidden=tab!=='tm';$('#pane-st').hidden=tab!=='st';$('#pane-ky').hidden=tab!=='ky';window.scrollTo(0,0);if(tab==='mac')requestAnimationFrame(()=>layout(true));if(tab==='st')renderStats();if(tab==='ky')renderKayit();return}
+  if(d.tab){tab=d.tab;document.body.dataset.tab=tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('#pane-mac').hidden=tab!=='mac';$('#pane-tm').hidden=tab!=='tm';$('#pane-st').hidden=tab!=='st';$('#pane-ky').hidden=tab!=='ky';window.scrollTo(0,0);if(tab==='mac')requestAnimationFrame(()=>layout(true));if(tab==='st')renderStats();if(tab==='ky'){renderKayit();if(syOn()&&Date.now()-syLast>15000)sySoon(300)}return}
   if(d.sset){statSel=d.sset==='all'?'all':+d.sset;renderStats();return}
   if(d.svp!==undefined){const i=d.svp.indexOf('|');svSel[d.svp.slice(0,i)]=d.svp.slice(i+1);renderStats();return}
   if(d.atp!==undefined){const i=d.atp.indexOf('|');atSel[d.atp.slice(0,i)]=d.atp.slice(i+1);renderStats();return}
@@ -2051,12 +2258,22 @@ document.addEventListener('click',e=>{
   if(d.dlrep){saveReport();return}
   if(d.bk){saveBackup(JSON.parse(snap()));return}
   if(d.bkall){saveAll();return}
-  if(d.arcsave){if(!hasData(st)){flash('Bu maçta henüz kayıt yok.');return}if(archiveCurrent())flash('Maç arşive kaydedildi.');renderKayit();return}
+  if(d.arcsave){if(!hasData(st)){flash('Bu maçta henüz kayıt yok.');return}if(archiveCurrent())flash('Maç arşive kaydedildi.');renderKayit();sySoon(800);return}
   if(d.arcopen){const e=arch().find(x=>x.id===d.arcopen);if(e)loadMatch(e.s,'Arşivdeki maç açıldı; önceki maç arşivde duruyor.');return}
   if(d.arcbk){const e=arch().find(x=>x.id===d.arcbk);if(e)saveBackup(e.s);return}
   if(d.arcdel){arcDel=d.arcdel;renderKayit();return}
+  if(d.syconn){syConnect($('#syo').value,$('#syr').value,$('#syk').value);return}
+  if(d.sycode){const c=syDecode($('#sycode').value);if(!c){syMsg='Kod tanınmadı. AOV1. ile başlayan kodun tamamını yapıştır.';renderSync();const m=$('#symsg');if(m)m.textContent=syMsg;flash(syMsg);return}syConnect(c.o,c.r,c.k);return}
+  if(d.sync){syncNow(true);return}
+  if(d.sylink){syLinkOpen=!syLinkOpen;renderSync();return}
+  if(d.sycopy){const t=syLinkText(),ok=()=>flash('Bağlantı kodu kopyalandı.'),fb=()=>{const a=$('#sylinktxt');if(a){a.focus();a.select()}flash('Kod seçildi; Kopyala menüsüyle kopyala.')};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(_){fb()}return}
+  if(d.syshare){navigator.share({title:'AO Volley bağlantı kodu',text:syLinkText()}).catch(()=>{});return}
+  if(d.syoff){syOffAsk=true;renderSync();return}
+  if(d.syoff0){syOffAsk=false;renderSync();return}
+  if(d.syoff2){const s=syc();syc({o:s.o,r:s.r});syOffAsk=false;syLinkOpen=false;syMsg='';clearTimeout(syT);syT=0;renderKayit();flash('Eşitleme kapatıldı. Bu cihazdaki maçlar duruyor.');return}
+  if(d.syget){syGet(d.syget);return}
   if(d.arcdel0){arcDel=null;renderKayit();return}
-  if(d.arcdel2){arch(arch().filter(x=>x.id!==d.arcdel2));arcDel=null;renderKayit();flash('Maç arşivden silindi.');return}
+  if(d.arcdel2){const id=d.arcdel2;arch(arch().filter(x=>x.id!==id));syDel(id);arcDel=null;renderKayit();flash(syOn()?'Maç silindi; diğer cihazlardan da silinecek.':'Maç arşivden silindi.');sySoon(800);return}
   if(d.bkcopy){const t=$('#bktxt').value||bkText(JSON.parse(snap()));$('#bktxt').value=t;try{navigator.clipboard.writeText(t).then(()=>flash('Yedek metni kopyalandı.'),()=>flash('Kopyalanamadı; metni seçip elle kopyala.'))}catch(_){flash('Kopyalanamadı; metni seçip elle kopyala.')}return}
   if(d.bkload){let o=null;try{o=JSON.parse($('#bktxt').value)}catch(_){}if(!o){flash('Metin okunamadı; yedeğin tamamını yapıştır.');return}loadAny(o,'Yedek yüklendi.');return}
   if(d.copyrep){const txt=reportText();try{navigator.clipboard.writeText(txt).then(()=>flash('Rapor kopyalandı.'),()=>{$('#reptxt').value=txt;$('#repdet').open=true;flash('Kopyalanamadı; metin aşağıda, seçip kopyalayabilirsin.')})}catch(_){$('#reptxt').value=txt;$('#repdet').open=true}return}
@@ -2146,6 +2363,12 @@ $('#bkfile').addEventListener('change',e=>{
   r.readAsText(f);
 });
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(_){}
+function syHash(){const m=/aosync=([^&]+)/.exec(location.hash||'');if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}const c=syDecode(decodeURIComponent(m[1]));if(c)setTimeout(()=>{document.querySelector('[data-tab="ky"]').click();syConnect(c.o,c.r,c.k)},400);else setTimeout(()=>flash('Bağlantı linki bozuk.'),400);return true}
+if(!syHash()&&syOn())setTimeout(()=>syncNow(),1500);
+window.addEventListener('hashchange',syHash);
+window.addEventListener('online',()=>sySoon(1000));
+document.addEventListener('visibilitychange',()=>{if(!syOn())return;if(document.visibilityState==='visible'){if(Date.now()-syLast>20000)sySoon(800)}else if(!syBusy)syncNow()});
+$('#pane-ky').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='sycode'){e.preventDefault();document.querySelector('[data-sycode]').click()}else if(['syo','syr','syk'].includes(e.target.id)){e.preventDefault();document.querySelector('[data-syconn]').click()}});
 const sro=new ResizeObserver(()=>{if(tab==='st')drawFigs()});sro.observe($('#stats'));
 (async()=>{try{const c=window.claude;dl=c&&c.use?await c.use('downloads'):(window.AO_STANDALONE?localDl():null)}catch(_){dl=null}if(dl){renderScore();if(tab==='st')renderStats()}})();
 try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.classList.add('standalone')}catch(_){}
