@@ -269,6 +269,8 @@ tr.on td.n input{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc);fon
 .sum{margin:4px 0 4px;padding-left:20px;font-size:14px}
 .sum li{margin:4px 0}
 @media(max-width:760px){.sumg{grid-template-columns:minmax(0,1fr)}}
+.plsum{font-size:14px;margin:10px 0 6px;color:var(--ink)}
+.plsum small{color:var(--mute)}
 .rzc{margin:0 0 12px}
 .k1lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin:2px 0 8px}
 .k1lg span{display:inline-flex;align-items:center;gap:6px}
@@ -405,7 +407,7 @@ body::before{content:"";position:fixed;z-index:7;top:0;left:0;right:0;height:env
       <details id="bkdet"><summary>Yedek metni (kopyala / yapıştır)</summary><textarea id="bktxt" spellcheck="false" aria-label="Yedek metni"></textarea><div class="bar"><button data-bkcopy="1">Metni kopyala</button><button data-bkload="1">Metinden yükle</button></div></details></section>
     <section class="card wide"><h3>Maç arşivi <small>bu cihazda, en fazla 20 maç</small></h3><div class="bar" style="margin-bottom:12px"><button class="dlb" data-bkall="1">Tüm kayıtları tek dosyada indir</button><span class="hint" style="margin:0">Açık maç ve arşivdeki bütün maçlar. Başka cihaza ya da uygulamaya taşımak için.</span></div><ul class="arc" id="arc"></ul></section>
   </div>
-  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">1.9</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
+  <div class="bar" style="margin-top:14px"><span class="hint" style="margin:0">AO Volley <b id="aover">2.0</b> · kadrodaki isimler örnektir.</span><button data-updchk="1" id="updChk" hidden>Güncellemeyi kontrol et</button></div>
 </div>
 </main>
 
@@ -1300,27 +1302,28 @@ function digTable(T,rs){
   const rows=[...m.values()].sort((a,b)=>b.n-a.n),c=(o,k)=>o[k]||0;
   return `<div class="scroll"><table class="st"><thead><tr><th>Oyuncu</th><th class="num">Top.</th>${RG.map(([,sy])=>`<th class="num">${sy}</th>`).join('')}<th class="num">Pozitif</th></tr></thead><tbody>${rows.map(o=>`<tr><td>${o.no==='?'?'<b>Bilinmiyor</b>':pName(T,o.no)}</td><td class="num"><b>${o.n}</b></td>${RG.map(([k])=>`<td class="num">${c(o,k)}</td>`).join('')}<td class="num"><b>%${pct(c(o,'#')+c(o,'+'),o.n)}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
-function serveMapSVG(T,rs){
+function serveMapSVG(T,rs,no){
   const W2=W+2*EX,H2=H+2*EY,o=(x,y)=>[r1(x+EX),r1(y+EY)];
   let g=`<rect width="${W2}" height="${H2}" fill="#1f5fa8"/><rect x="${EX}" y="${EY}" width="${W}" height="${H}" fill="#e9773e" stroke="#fff" stroke-width="5"/><line x1="${EX+NET-150}" x2="${EX+NET-150}" y1="${EY}" y2="${EY+H}" stroke="#fff" stroke-width="4"/><line x1="${EX+NET+150}" x2="${EX+NET+150}" y1="${EY}" y2="${EY+H}" stroke="#fff" stroke-width="4"/><line x1="${EX+NET}" x2="${EX+NET}" y1="${EY-40}" y2="${EY+H+40}" stroke="#0d1420" stroke-width="7"/>`;
   rs.forEach(r=>(r.acts||[]).forEach(a=>{
     if(a.k!=='srv'||a.T!==T)return;
+    if(no&&String(a.no||r.sv||'?')!==no)return;
     const [x0,y0]=o(a.x0,a.y0),[x1,y1]=o(a.x1,a.y1),err=r.tag==='srvh'&&!a.rg,c=err?'#555':(a.rg?RGC[a.rg]:'#ffffff');
-    g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="4" stroke-opacity=".9"${err?' stroke-dasharray="10 8"':''}/>`+(err?`<path d="M${x1-9},${y1-9}L${x1+9},${y1+9}M${x1+9},${y1-9}L${x1-9},${y1+9}" stroke="#222" stroke-width="4"/>`:`<circle cx="${x1}" cy="${y1}" r="11" fill="${c}" stroke="#fff" stroke-width="3"/>`);
+    g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="${no?6:4}" stroke-opacity=".9"${err?' stroke-dasharray="10 8"':''}/>`+(err?`<path d="M${x1-9},${y1-9}L${x1+9},${y1+9}M${x1+9},${y1-9}L${x1-9},${y1+9}" stroke="#222" stroke-width="4"/>`:`<circle cx="${x1}" cy="${y1}" r="${no?14:11}" fill="${c}" stroke="#fff" stroke-width="3"/>`);
   }));
   return `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="${esc(tm(T).name)} servis yönü haritası" style="width:100%;height:auto;display:block;border-radius:8px">${g}</svg>`;
 }
 const SRVLEG=()=>`<p class="hint">Her çizgi bir servis: servis atandan karşılandığı yere. Renk rakibin karşılama notu: ${RG.map(([k,sy])=>`<span style="color:${RGC[k]}">●</span> ${sy}`).join(' ')} (= ace). Kesikli gri ✕: servis hatası.</p>`;
 const ATHINT='Deneme = atak + plase + blok out (avantaj topu sayılmaz). Sayı % = sayı ÷ deneme. Verim = (sayı − hata − blok yedi) ÷ deneme.';
-function mapSVG(T,rs){
+function mapSVG(T,rs,no){
   const W2=W+2*EX,H2=H+2*EY,o=(x,y)=>[r1(x+EX),r1(y+EY)];
   let g=`<rect width="${W2}" height="${H2}" fill="#1f5fa8"/><rect x="${EX}" y="${EY}" width="${W}" height="${H}" fill="#e9773e" stroke="#fff" stroke-width="5"/><line x1="${EX+NET-150}" x2="${EX+NET-150}" y1="${EY}" y2="${EY+H}" stroke="#fff" stroke-width="4"/><line x1="${EX+NET+150}" x2="${EX+NET+150}" y1="${EY}" y2="${EY+H}" stroke="#fff" stroke-width="4"/><line x1="${EX+NET}" x2="${EX+NET}" y1="${EY-40}" y2="${EY+H+40}" stroke="#0d1420" stroke-width="7"/>`;
   g+=`<defs>${Object.entries(RESC).map(([k,c])=>`<marker id="mm${T}${k}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
   rs.forEach(r=>(r.acts||[]).forEach(a=>{
-    if(a.k==='att'&&a.T===T){const [x0,y0]=o(a.x0,a.y0),[x1,y1]=o(a.x1,a.y1),c=RESC[a.res||'devam'];g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="4" stroke-opacity=".9"${a.ty==='avantaj'?' stroke-dasharray="10 8"':''} marker-end="url(#mm${T}${a.res||'devam'})"/>`}
+    if(a.k==='att'&&a.T===T&&(!no||String(a.no||'?')===no)){const [x0,y0]=o(a.x0,a.y0),[x1,y1]=o(a.x1,a.y1),c=RESC[a.res||'devam'];g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${c}" stroke-width="${no?6:4}" stroke-opacity=".9"${a.ty==='avantaj'?' stroke-dasharray="10 8"':''} marker-end="url(#mm${T}${a.res||'devam'})"/>`}
   }));
   rs.forEach(r=>(r.acts||[]).forEach(a=>{
-    if(a.k==='srv'&&other(a.T)===T&&a.rg){const [x1,y1]=o(a.x1,a.y1);g+=`<circle cx="${x1}" cy="${y1}" r="12" fill="${RGC[a.rg]}" stroke="#fff" stroke-width="3"/>`}
+    if(!no&&a.k==='srv'&&other(a.T)===T&&a.rg){const [x1,y1]=o(a.x1,a.y1);g+=`<circle cx="${x1}" cy="${y1}" r="12" fill="${RGC[a.rg]}" stroke="#fff" stroke-width="3"/>`}
   }));
   return `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="${esc(tm(T).name)} çizgi haritası" style="width:100%;height:auto;display:block;border-radius:8px">${g}</svg>`;
 }
@@ -1620,6 +1623,70 @@ function dvSheet(rs){
   if(!rs.length)return '<p class="empty">Henüz sayı yok.</p>';
   return `<div class="dv">${dvSetTable(rs)}${['A','B'].map(T=>`<h4 class="h4 dvh">${esc(tm(T).name)}</h4>${dvTeamTable(T,rs)}`).join('')}${dvBottom(rs)}<p class="hint">Set kutusu: oyuncunun seti başladığı bölge, boş kutu: sonradan girdi. BP: kendi servisimizdeyken alınan sayı. +/−: sayı − (servis hatası + hata + bloğa takılan atak + ace yenen karşılama). Poz%: ++ ve + karşılama, (++%): mükemmel karşılama. Side-out ve break sayılarına rakip hatasından gelen sayılar katılmaz. Süre, sayı saatlerinden hesaplanır (1.9 sürümünden sonra tutulan maçlarda).</p></div>`;
 }
+/* ---------- player detail for serve and attack lines ---------- */
+let svSel={A:'',B:''},atSel={A:'',B:''};
+const inCourt=(d,l)=>d>=0&&d<=9&&l>=0&&l<=9;
+function srvRecs(T,rs,no){
+  const O=other(T),out=[];
+  rs.forEach(r=>(r.acts||[]).forEach(a=>{
+    if(a.k!=='srv'||a.T!==T||a.x1==null)return;const n=String(a.no||r.sv||'?');if(no&&n!==no)return;
+    const [d,l]=toDL(O,a.x1,a.y1),err=r.tag==='srvh'&&r.w===O&&!a.rg;
+    out.push({no:n,g:a.rg,err,ace:r.w===T&&r.tag==='as',z:err?null:rzOf(clamp(d,0,8.99),clamp(l,0,8.99)),deep:d>=6,rc:r.rc?String(r.rc):null});
+  }));
+  return out;
+}
+function attRecs(T,rs,no){
+  const O=other(T),out=[];
+  rs.forEach(r=>(r.acts||[]).forEach(a=>{
+    if(a.k!=='att'||a.T!==T||a.ty==='avantaj'||a.x1==null)return;const n=String(a.no||'?');if(no&&n!==no)return;
+    const [,ls]=toDL(T,a.x0,a.y0),[d,l]=toDL(O,a.x1,a.y1),inC=inCourt(d,l);
+    out.push({a,no:n,res:a.res,ty:a.ty||'atak',va:a.va||a.vsug,dir:a.res==='blok'?null:(Math.abs((9-l)-ls)<2?'par':'cap'),len:inC?(d<3?'kisa':d<6?'orta':'derin'):null,b:a.res==='blok'?'blok':!inC?'out':rzOf(d,l)});
+  }));
+  return out;
+}
+const plChips=(T,list,sel,key)=>{const m=new Map();list.forEach(x=>m.set(x.no,(m.get(x.no)||0)+1));const ps=[...m.entries()].sort((a,b)=>b[1]-a[1]||(+a[0])-(+b[0]));
+  return `<div class="grp rzc" role="group" aria-label="Oyuncu seçimi"><button data-${key}="${T}|" aria-pressed="${!sel}">Takım <small>${list.length}</small></button>${ps.map(([no,n])=>`<button data-${key}="${T}|${esc(no)}" aria-pressed="${sel===no}">${no==='?'?'?':'#'+esc(no)}${nmOf(T,no)?' '+esc(nmOf(T,no).slice(0,10)):''} <small>${n}</small></button>`).join('')}</div>`};
+function srvSum(L){const n=L.length,ace=L.filter(x=>x.ace).length,err=L.filter(x=>x.err).length,rc=L.filter(x=>x.g),pos=rc.filter(x=>x.g==='#'||x.g==='+').length,deep=L.filter(x=>!x.err&&x.deep).length;return {n,ace,err,rcn:rc.length,pos:pct(pos,rc.length),deep:pct(deep,n-err)}}
+function srvDetail(T,L){
+  const x=srvSum(L);if(!x.n)return '<p class="empty">Bu oyuncunun çizgiyle girilmiş servisi yok.</p>';
+  const zr=RZ_ORDER.map(z=>{const q=L.filter(o=>o.z===z);return {z,n:q.length,ace:q.filter(o=>o.ace).length,pos:pct(q.filter(o=>o.g==='#'||o.g==='+').length,q.filter(o=>o.g).length),rn:q.filter(o=>o.g).length}}).filter(o=>o.n);
+  const m=new Map();L.filter(o=>o.rc&&o.g).forEach(o=>{if(!m.has(o.rc))m.set(o.rc,[]);m.get(o.rc).push(o)});const rr=[...m.entries()].map(([no,q])=>({no,n:q.length,ace:q.filter(o=>o.g==='=').length,pos:pct(q.filter(o=>o.g==='#'||o.g==='+').length,q.length)})).sort((a,b)=>b.n-a.n);
+  return `<p class="plsum"><b>${x.n}</b> servis · <b>${x.ace}</b> ace · <b>${x.err}</b> hata · rakip pozitif <b>%${x.pos}</b> · derin <b>%${x.deep}</b></p>
+  <div class="two"><div><h4 class="h4">Nereye attı</h4><table class="st"><thead><tr><th>Bölge</th><th class="num">Servis</th><th class="num">Ace</th><th class="num">Rakip poz.</th></tr></thead><tbody>${zr.map(o=>`<tr><td><b>${o.z}</b><small>${RZ_NM[o.z]}</small></td><td class="num">${o.n}</td><td class="num">${o.ace||'·'}</td><td class="num">${o.rn?'%'+o.pos:'·'}</td></tr>`).join('')}</tbody></table></div>
+  <div><h4 class="h4">Kime attı</h4>${rr.length?`<table class="st"><thead><tr><th>Karşılayan</th><th class="num">Servis</th><th class="num">Ace</th><th class="num">Poz.</th></tr></thead><tbody>${rr.map(o=>`<tr><td>${pName(other(T),o.no)}</td><td class="num">${o.n}</td><td class="num">${o.ace||'·'}</td><td class="num">%${o.pos}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Karşılayan işaretlenmemiş.</p>'}</div></div>`;
+}
+function attSum(L){const n=L.length,k=L.filter(x=>x.res==='sayi').length,e=L.filter(x=>x.res==='hata').length,b=L.filter(x=>x.res==='blok').length,dd=L.filter(x=>x.dir),pa=dd.filter(x=>x.dir==='par').length,ln=L.filter(x=>x.len),ks=ln.filter(x=>x.len==='kisa').length;return {n,k,e,b,kp:pct(k,n),eff:n?Math.round((k-e-b)/n*100):0,par:pct(pa,dd.length),cap:dd.length?100-pct(pa,dd.length):0,kisa:pct(ks,ln.length)}}
+function attDetail(T,L){
+  const x=attSum(L);if(!x.n)return '<p class="empty">Bu oyuncunun çizgiyle girilmiş atağı yok.</p>';
+  const B=[...RZ_ORDER.map(z=>[z,`<b>${z}</b><small>${RZ_NM[z]}</small>`]),['out','<b>Dışarı</b>'],['blok','<b>Bloğa</b>']];
+  const zr=B.map(([k,lab])=>{const q=L.filter(o=>o.b===k);return {lab,n:q.length,k:q.filter(o=>o.res==='sayi').length}}).filter(o=>o.n);
+  const dr=[['par','Paralel'],['cap','Çapraz']].map(([k,n])=>{const q=L.filter(o=>o.dir===k);return {n,c:q.length,k:q.filter(o=>o.res==='sayi').length,e:q.filter(o=>o.res==='hata').length}}).filter(o=>o.c);
+  const vr=AVAR.map(([k,n])=>{const q=L.filter(o=>o.va===k);return {n:n.replace(/ \(.*\)/,''),c:q.length,k:q.filter(o=>o.res==='sayi').length}}).filter(o=>o.c);
+  const ty=ATY.filter(([k])=>k!=='avantaj').map(([k,n])=>{const q=L.filter(o=>o.ty===k);return {n,c:q.length,k:q.filter(o=>o.res==='sayi').length}}).filter(o=>o.c);
+  return `<p class="plsum"><b>${x.n}</b> deneme · <b>${x.k}</b> sayı (%${x.kp}) · <b>${x.e}</b> hata · <b>${x.b}</b> blok yedi · verim <b class="${x.eff>0?'pos':x.eff<0?'neg':''}">${pctS(x.eff)}</b></p>
+  <div class="two"><div><h4 class="h4">Nereye vurdu</h4><table class="st"><thead><tr><th>Bölge</th><th class="num">Atak</th><th class="num">Sayı</th><th class="num">Sayı %</th></tr></thead><tbody>${zr.map(o=>`<tr><td>${o.lab}</td><td class="num">${o.n}</td><td class="num">${o.k||'·'}</td><td class="num">%${pct(o.k,o.n)}</td></tr>`).join('')}</tbody></table></div>
+  <div><h4 class="h4">Yön</h4><table class="st"><thead><tr><th></th><th class="num">Atak</th><th class="num">Sayı %</th><th class="num">Hata</th></tr></thead><tbody>${dr.map(o=>`<tr><td><b>${o.n}</b></td><td class="num">${o.c}</td><td class="num">%${pct(o.k,o.c)}</td><td class="num">${o.e||'·'}</td></tr>`).join('')}</tbody></table>
+  <p class="hint" style="margin-top:0">Kısa top (ilk 3 metre): %${x.kisa}</p>
+  <h4 class="h4">Vuruş ve varyasyon</h4><p class="plsum" style="margin:0">${ty.map(o=>`${o.n} <b>${o.c}</b> <small style="display:inline">(%${pct(o.k,o.c)})</small>`).join(' · ')}<br>${vr.map(o=>`${esc(o.n)} <b>${o.c}</b> <small style="display:inline">(%${pct(o.k,o.c)})</small>`).join(' · ')}</p></div></div>`;
+}
+function srvBody(T,rs){
+  const L=srvRecs(T,rs);if(!L.length)return serveMapSVG(T,rs)+SRVLEG();
+  if(svSel[T]&&!L.some(x=>x.no===svSel[T]))svSel[T]='';const sel=svSel[T];
+  return plChips(T,L,sel,'svp')+serveMapSVG(T,rs,sel||undefined)+SRVLEG()+(sel?srvDetail(T,L.filter(x=>x.no===sel)):'');
+}
+function atkBody(T,rs){
+  const L=attRecs(T,rs);if(!L.length)return mapSVG(T,rs)+mapLegend();
+  if(atSel[T]&&!L.some(x=>x.no===atSel[T]))atSel[T]='';const sel=atSel[T];
+  return plChips(T,L,sel,'atp')+mapSVG(T,rs,sel||undefined)+(sel?`<p class="hint">Çizgiler: #${esc(sel)} oyuncusunun atakları · <span style="color:${RESC.sayi}">●</span> sayı <span style="color:${RESC.hata}">●</span> hata <span style="color:${RESC.blok}">●</span> blok yedi · beyaz devam. Paralel: kendi kenar çizgisi boyunca, çapraz: karşı tarafa.</p>`+attDetail(T,L.filter(x=>x.no===sel)):mapLegend());
+}
+function plMapsReport(T,all,kind){
+  const L=kind==='srv'?srvRecs(T,all):attRecs(T,all),m=new Map();L.forEach(x=>{if(x.no!=='?')m.set(x.no,(m.get(x.no)||0)+1)});
+  const ps=[...m.entries()].filter(([,n])=>n>=5).sort((a,b)=>b[1]-a[1]).slice(0,9);if(!ps.length)return '';
+  return `<div class="rzg">${ps.map(([no])=>{const q=L.filter(x=>x.no===no);let cap;
+    if(kind==='srv'){const x=srvSum(q);cap=`${x.n} servis · ${x.ace} ace · ${x.err} hata · rakip poz. %${x.pos}`}
+    else{const x=attSum(q);cap=`${x.n} atak · ${x.k} sayı (%${x.kp}) · verim ${pctS(x.eff)} · paralel %${x.par}`}
+    return `<div class="sec"><h3 style="margin:6px 0 2px">#${esc(no)}${nmOf(T,no)?' '+esc(nmOf(T,no)):''}</h3><p class="hint" style="margin:0 0 4px">${cap}</p>${kind==='srv'?serveMapSVG(T,all,no):mapSVG(T,all,no)}</div>`}).join('')}</div>`;
+}
 function renderStats(){
   const s=statSel===null||statSel>st.setNo?st.setNo:statSel,rs=st.rallies.filter(r=>s==='all'||r.set===s);
   const sets=[];for(let i=1;i<=st.setNo;i++)sets.push(i);
@@ -1637,8 +1704,8 @@ function renderStats(){
   const dvc=rs.length?card('Maç tablosu',dvSheet(rs),1,'Data Volley düzeninde'):'';
   const sumc=rs.length?card(s==='all'?'Maçın özeti':`${s}. setin özeti`,summaryHTML(rs,1),1,'kendiliğinden çıkarılır'):'';
   const att=T=>card(`Hücum · ${esc(tm(T).name)}`,attTable(T,rs)+`<p class="hint">${ATHINT}</p>`,1);
-  const map=T=>card(`Çizgi haritası · ${esc(tm(T).name)}`,mapSVG(T,rs)+mapLegend());
-  const smap=T=>card(`Servis yönü · ${esc(tm(T).name)}`,serveMapSVG(T,rs)+SRVLEG());
+  const map=T=>card(`Çizgi haritası · ${esc(tm(T).name)}`,atkBody(T,rs),atSel[T]?1:0,'oyuncuya dokun: atak detayı');
+  const smap=T=>card(`Servis yönü · ${esc(tm(T).name)}`,srvBody(T,rs),svSel[T]?1:0,'oyuncuya dokun: servis detayı');
   const play=T=>card(`Pas ve atak varyasyonu · ${esc(tm(T).name)}`,`<div class="two"><div><h4 class="h4">Pas</h4>${setTable(T,rs)}</div><div><h4 class="h4">Atak varyasyonları</h4>${varTable(T,rs)}<p class="hint">Avantaj topu sayılmaz.</p></div></div>`,1);
   const dig=T=>card(`Defans · ${esc(tm(T).name)}`,digTable(T,rs));
   const rcset=`<div class="card wide"><h3>Karşılama kaydı <small>sayıdan sonra kim karşıladı ve nasıldı sorulur</small></h3><div class="ssel"><span>Hangi takım için sorulsun:</span><div class="grp" role="group" aria-label="Karşılama kaydı">${[['A',esc(short(tm('A').name))],['both','İki takım'],['off','Kapalı']].map(([k,n])=>`<button data-rcmode="${k}" aria-pressed="${st.rcMode===k}">${n}</button>`).join('')}</div></div><details><summary>Not adlarını değiştir</summary><div class="nl">${RG.map(([k,sy,def,ds])=>`<label class="nr"><span><b>${sy}</b> ${esc(ds)}</span><input id="rgn${RG.findIndex(x=>x[0]===k)}" data-rgn="${esc(k)}" maxlength="16" value="${esc(rgName(k))}" placeholder="${esc(def)}"></label>`).join('')}</div></details></div>`;
@@ -1724,8 +1791,8 @@ svg,circle,rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <h2>Karşılamadan atağa</h2>${['A','B'].filter(T=>k1Recs(T,all).length).map(T=>{const L=k1Recs(T,all);return `<div class="sec"><h3>${esc(tm(T).name)}</h3>${k1Matrix(L)}${k1Bars(L)}<h4 class="h4" style="margin-top:10px">Oyuncunun kendi karşılamasından sonra atağı</h4>${k1Players(T,all,L)}</div>`}).join('')||'<p class="empty">Henüz çizgiyle girilmiş karşılama ve atak yok.</p>'}<p class="hint">${K1HINT}</p>
 <h2>Hücum</h2>${['A','B'].map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3>${attTable(T,all)}</div>`).join('')}<p class="hint">${ATHINT}</p>
 <h2>Pas ve atak varyasyonu</h2>${['A','B'].map(T=>`<div class="sec"><h3>${esc(tm(T).name)}</h3><div class="two"><div>${setTable(T,all)}</div><div>${varTable(T,all)}</div></div></div>`).join('')}
-<h2>Servis yönü haritası</h2>${two(T=>serveMapSVG(T,all))}${SRVLEG()}
-<h2>Çizgi haritası</h2>${two(T=>mapSVG(T,all))}${mapLegend()}
+<h2>Servis yönü haritası</h2>${two(T=>serveMapSVG(T,all))}${SRVLEG()}${['A','B'].map(T=>{const h=plMapsReport(T,all,'srv');return h?`<h3>${esc(tm(T).name)} · oyuncu servisleri</h3>${h}`:''}).join('')}
+<h2>Çizgi haritası</h2>${two(T=>mapSVG(T,all))}${mapLegend()}${['A','B'].map(T=>{const h=plMapsReport(T,all,'att');return h?`<h3>${esc(tm(T).name)} · oyuncu atakları</h3>${h}`:''}).join('')}<p class="hint">Oyuncu haritaları: en az 5 servisi ya da atağı olan oyuncular (en fazla 9). Paralel: atak kendi kenar çizgisi boyunca, çapraz: karşı tarafa.</p>
 <h2>Defans</h2>${two(T=>digTable(T,all))}
 <h2>Sayı akışı</h2><p class="hint">Çizgi yukarıdaysa ${esc(A)}, aşağıdaysa ${esc(B)} önde.</p>${flows}
 <h2>Sayılar nasıl geldi</h2>${two(T=>tagList(T,all,T==='A'?'#e9773e':'#1f5fa8'))}
@@ -1978,6 +2045,8 @@ document.addEventListener('click',e=>{
   if(d.rcmode){st.rcMode=d.rcmode;save();renderStats();renderAlerts();return}
   if(d.tab){tab=d.tab;document.body.dataset.tab=tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===tab));$('#pane-mac').hidden=tab!=='mac';$('#pane-tm').hidden=tab!=='tm';$('#pane-st').hidden=tab!=='st';$('#pane-ky').hidden=tab!=='ky';window.scrollTo(0,0);if(tab==='mac')requestAnimationFrame(()=>layout(true));if(tab==='st')renderStats();if(tab==='ky')renderKayit();return}
   if(d.sset){statSel=d.sset==='all'?'all':+d.sset;renderStats();return}
+  if(d.svp!==undefined){const i=d.svp.indexOf('|');svSel[d.svp.slice(0,i)]=d.svp.slice(i+1);renderStats();return}
+  if(d.atp!==undefined){const i=d.atp.indexOf('|');atSel[d.atp.slice(0,i)]=d.atp.slice(i+1);renderStats();return}
   if(d.rz!==undefined){const i=d.rz.indexOf('|');rzSel[d.rz.slice(0,i)]=d.rz.slice(i+1);renderStats();return}
   if(d.dlrep){saveReport();return}
   if(d.bk){saveBackup(JSON.parse(snap()));return}
